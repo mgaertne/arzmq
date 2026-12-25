@@ -148,7 +148,7 @@ pub enum Capability {
 ///
 /// [`has_capability()`]: #method.has_capability
 pub fn has_capability(capability: Capability) -> bool {
-    let c_str = CString::new(capability.to_string()).unwrap();
+    let c_str = CString::new(capability.to_string()).expect("capability names contain no NUL byte");
     unsafe { zmq_sys_crate::zmq_has(c_str.as_ptr()) != 0 }
 }
 
@@ -162,18 +162,71 @@ mod has_capability_tests {
     }
 
     #[test]
-    fn has_curve_capability() {
-        assert_eq!(has_capability(Capability::Curve), cfg!(zmq_has = "curve"));
+    fn capabilities_match_cfg_set_by_build_script() {
+        let capabilities = [
+            (Capability::Ipc, cfg!(zmq_has = "ipc")),
+            (Capability::Pgm, cfg!(zmq_has = "pgm")),
+            (Capability::Tipc, cfg!(zmq_has = "tipc")),
+            (Capability::Vmci, cfg!(zmq_has = "vmci")),
+            (Capability::Vsock, cfg!(zmq_has = "vsock")),
+            (Capability::Norm, cfg!(zmq_has = "norm")),
+            (Capability::Curve, cfg!(zmq_has = "curve")),
+            (Capability::GssApi, cfg!(zmq_has = "gssapi")),
+            (Capability::Draft, cfg!(zmq_has = "draft")),
+        ];
+
+        capabilities.into_iter().for_each(|(capability, expected)| {
+            assert_eq!(has_capability(capability.clone()), expected, "{capability}");
+        });
     }
 
     #[test]
-    fn has_vsock_capability() {
-        assert_eq!(has_capability(Capability::Vsock), cfg!(zmq_has = "vsock"));
+    #[cfg_attr(
+        not(feature = "bundled-zmq"),
+        ignore = "features only configure the bundled libzmq"
+    )]
+    fn bundled_libzmq_has_requested_capabilities() {
+        let guaranteed = [
+            (Capability::Draft, cfg!(feature = "draft-api")),
+            (Capability::Pgm, cfg!(feature = "pgm")),
+            (Capability::Norm, cfg!(feature = "norm")),
+            (Capability::Vmci, cfg!(feature = "vmci")),
+            (
+                Capability::Curve,
+                cfg!(all(feature = "curve", feature = "bundled-curve")),
+            ),
+        ];
+
+        guaranteed
+            .into_iter()
+            .filter(|(_, requested)| *requested)
+            .for_each(|(capability, _)| {
+                assert!(has_capability(capability.clone()), "{capability}");
+            });
     }
 
     #[test]
-    fn has_draft_capability() {
-        assert_eq!(has_capability(Capability::Draft), cfg!(zmq_has = "draft"));
+    #[cfg_attr(
+        not(feature = "bundled-zmq"),
+        ignore = "features only configure the bundled libzmq"
+    )]
+    fn bundled_libzmq_lacks_unrequested_capabilities() {
+        let optional = [
+            (Capability::Draft, cfg!(feature = "draft-api")),
+            (Capability::Pgm, cfg!(feature = "pgm")),
+            (Capability::Norm, cfg!(feature = "norm")),
+            (Capability::Vmci, cfg!(feature = "vmci")),
+            (Capability::Vsock, cfg!(feature = "vsock")),
+            (Capability::Curve, cfg!(feature = "curve")),
+            (Capability::GssApi, cfg!(feature = "gssapi")),
+        ];
+
+        optional
+            .into_iter()
+            .filter(|(_, requested)| !*requested)
+            .for_each(|(capability, _)| {
+                assert!(!has_capability(capability.clone()), "{capability}");
+            });
     }
 }
 

@@ -132,6 +132,16 @@ jobs:
         run: sudo apt-get install -y libzmq3-dev libpgm-dev
       - run: cargo test --no-default-features --features builder --verbose
       - run: cargo test --no-default-features --features builder,bundled-zmq,bundled-norm,pgm --verbose
+      - name: reject draft-api without a libzmq built with drafts
+        run: |
+          fake="$(mktemp -d)"
+          printf '%s\n' 'Name: libzmq' 'Description: libzmq without drafts' \
+            'Version: 4.3.5' 'Libs: -lzmq' > "${fake}/libzmq.pc"
+          if PKG_CONFIG_PATH="${fake}" cargo check -p arzmq-sys \
+            --no-default-features --features draft-api; then
+            echo "draft-api must be rejected without drafts" >&2
+            exit 1
+          fi
 
   bundled-curve:
     name: unit and doctests (bundled libsodium)

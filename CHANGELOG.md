@@ -25,6 +25,18 @@
 - Without `bundled-zmq`, `draft-api` requires a system `libzmq` built with drafts; the build fails otherwise. The features
   `curve`, `gssapi`, `pgm`, `norm`, `vmci` and `native` only configure the bundled build and trigger a build warning.
 
+### Fixed
+
+- The build scripts of `arzmq-sys`, `openpgm-sys`, `libnorm-sys` and `protokit-sys` now decide on the target platform
+  (`CARGO_CFG_TARGET_*`) instead of the host they run on, which matters when cross-compiling. As a consequence `vcpkg` is
+  an ordinary build dependency of `arzmq-sys` now.
+- `vsock` and `vmci` can be enabled together with the kernel header shim.
+
+### Internal
+
+- The tests of `has_capability` check what the build script and the enabled features guarantee, not only that both agree.
+  A CI step checks that `draft-api` is rejected for a system `libzmq` without drafts.
+
 ## 0.7.1
 
 Patch release without changes to the public API.
