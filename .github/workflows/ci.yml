@@ -20,7 +20,7 @@ jobs:
           toolchain: nightly
       - name: Install cargo-hack
         uses: taiki-e/install-action@cargo-hack
-      - run: cargo hack check --each-feature --features bundled --clean-per-run
+      - run: cargo hack check --each-feature --features bundled-zmq,bundled-pgm,bundled-norm --exclude-features bundled,bundled-curve,default --clean-per-run
 
   check-tests:
     name: Check (tests)
@@ -38,7 +38,7 @@ jobs:
           toolchain: nightly
       - name: Install cargo-hack
         uses: taiki-e/install-action@cargo-hack
-      - run: cargo hack check --each-feature --features bundled --clean-per-run --tests
+      - run: cargo hack check --each-feature --features bundled-zmq,bundled-pgm,bundled-norm --exclude-features bundled,bundled-curve,default --clean-per-run --tests
 
   check-examples:
     name: Check (examples)
@@ -56,7 +56,7 @@ jobs:
           toolchain: nightly
       - name: Install cargo-hack
         uses: taiki-e/install-action@cargo-hack
-      - run: cargo hack check --each-feature --features bundled --clean-per-run --examples
+      - run: cargo hack check --each-feature --features bundled-zmq,bundled-pgm,bundled-norm --exclude-features bundled,bundled-curve,default --clean-per-run --examples
 
   clippy:
     name: Clippy
@@ -75,7 +75,7 @@ jobs:
           components: clippy
       - name: Install cargo-hack
         uses: taiki-e/install-action@cargo-hack
-      - run: cargo hack clippy --each-feature --features bundled --clean-per-run -- -D warnings
+      - run: cargo hack clippy --each-feature --features bundled-zmq,bundled-pgm,bundled-norm --exclude-features bundled,bundled-curve,default --clean-per-run -- -D warnings
 
   clippy-tests:
     name: Clippy (tests)
@@ -94,7 +94,7 @@ jobs:
           components: clippy
       - name: Install cargo-hack
         uses: taiki-e/install-action@cargo-hack
-      - run: cargo hack clippy --each-feature --features bundled --clean-per-run --tests -- -D warnings
+      - run: cargo hack clippy --each-feature --features bundled-zmq,bundled-pgm,bundled-norm --exclude-features bundled,bundled-curve,default --clean-per-run --tests -- -D warnings
 
   clippy-examples:
     name: Clippy (examples)
@@ -113,7 +113,7 @@ jobs:
           components: clippy
       - name: Install cargo-hack
         uses: taiki-e/install-action@cargo-hack
-      - run: cargo hack clippy --each-feature --features bundled --clean-per-run --examples -- -D warnings
+      - run: cargo hack clippy --each-feature --features bundled-zmq,bundled-pgm,bundled-norm --exclude-features bundled,bundled-curve,default --clean-per-run --examples -- -D warnings
 
   system-libzmq:
     name: unit and doctests (system libzmq)
@@ -132,6 +132,21 @@ jobs:
         run: sudo apt-get install -y libzmq3-dev libpgm-dev
       - run: cargo test --no-default-features --features builder --verbose
       - run: cargo test --no-default-features --features builder,bundled-zmq,bundled-norm,pgm --verbose
+
+  bundled-curve:
+    name: unit and doctests (bundled libsodium)
+    runs-on: ubuntu-26.04
+    needs: [ check, check-tests, clippy, clippy-tests ]
+    steps:
+      - name: Checkout sources
+        uses: actions/checkout@v7
+        with:
+          submodules: recursive
+      - name: Install toolchain
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          toolchain: nightly
+      - run: cargo test --features curve --verbose
 
   system-libsodium:
     name: unit and doctests (system libsodium)
@@ -199,16 +214,16 @@ jobs:
           pkgs: 'libsodium:x64-windows-static-md krb5:x64-windows'
           triplet: 'x64-windows-static-md'
           token: ${{ github.token }}
-      - run: cargo hack test --each-feature --features bundled --clean-per-run --verbose
+      - run: cargo hack test --each-feature --features bundled-zmq,bundled-pgm,bundled-norm --exclude-features bundled,bundled-curve,default --clean-per-run --verbose
         if: runner.os == 'macOS'
         env:
           SYSTEM_DEPS_GSSAPI_LIB_FRAMEWORK: 'Kerberos'
           SYSTEM_DEPS_GSSAPI_NO_PKG_CONFIG: 1
-      - run: cargo hack test --each-feature --features bundled --clean-per-run --verbose
+      - run: cargo hack test --each-feature --features bundled-zmq,bundled-pgm,bundled-norm --exclude-features bundled,bundled-curve,default --clean-per-run --verbose
         if: runner.os == 'Windows'
         env:
           VCPKG_ROOT: ${{ github.workspace }}/vcpkg
-      - run: cargo hack test --each-feature --features bundled --clean-per-run --verbose
+      - run: cargo hack test --each-feature --features bundled-zmq,bundled-pgm,bundled-norm --exclude-features bundled,bundled-curve,default --clean-per-run --verbose
         if: runner.os == 'Linux'
 
   minimal_tests:
@@ -246,16 +261,16 @@ jobs:
           triplet: 'x64-windows-static-md'
           token: ${{ github.token }}
       - run: cargo build -Z minimal-versions --all-features
-      - run: cargo hack test --locked --each-feature --features bundled --clean-per-run --verbose
+      - run: cargo hack test --locked --each-feature --features bundled-zmq,bundled-pgm,bundled-norm --exclude-features bundled,bundled-curve,default --clean-per-run --verbose
         if: runner.os == 'macOS'
         env:
           SYSTEM_DEPS_GSSAPI_LIB_FRAMEWORK: 'Kerberos'
           SYSTEM_DEPS_GSSAPI_NO_PKG_CONFIG: 1
-      - run: cargo hack test --locked --each-feature --features bundled --clean-per-run --verbose
+      - run: cargo hack test --locked --each-feature --features bundled-zmq,bundled-pgm,bundled-norm --exclude-features bundled,bundled-curve,default --clean-per-run --verbose
         if: runner.os == 'Windows'
         env:
           VCPKG_ROOT: ${{ github.workspace }}/vcpkg
-      - run: cargo hack test --locked --each-feature --features bundled --clean-per-run --verbose
+      - run: cargo hack test --locked --each-feature --features bundled-zmq,bundled-pgm,bundled-norm --exclude-features bundled,bundled-curve,default --clean-per-run --verbose
         if: runner.os == 'Linux'
 
   miri:
