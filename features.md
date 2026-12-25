@@ -44,6 +44,12 @@ fn only_working_when_curve_is_enabled_and_working() { ... }
 
 will only compile in the function when `curve` is enabled and working.
 
+### `bundled`
+Builds `libzmq` from the vendored sources. Enabled by default. Without it, `libzmq` (at least 4.3.0) is looked up on the
+system through `pkg-config` (`vcpkg` on MSVC) and linked as installed. The features that configure the build 
+(`curve`, `gssapi`, `pgm`, `norm`, `vmci`, `native`) have no effect then, and [`draft-api`](#draft-api) needs a system
+`libzmq` built with drafts.
+
 ### `draft-api`
 Enables all the functionality from the `draft-api`. This includes various socket types like `Client`, `Peer`, as well 
 as several socket and context options. There are no external dependendencies necessary beyond that.

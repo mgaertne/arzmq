@@ -132,11 +132,14 @@ pub enum Capability {
 ///
 /// assert!(has_capability(Capability::Ipc));
 /// ```
-/// Check whether the library was built with draft capability:
+/// The library has draft capability whenever the feature `draft-api` is enabled. A system `libzmq` may
+/// provide it without the feature as well:
 /// ```
 /// use arzmq::{has_capability, Capability};
 ///
-/// assert_eq!(has_capability(Capability::Draft), cfg!(feature = "draft-api"));
+/// if cfg!(feature = "draft-api") {
+///     assert!(has_capability(Capability::Draft));
+/// }
 /// ```
 ///
 /// [`has_capability()`]: #method.has_capability
@@ -161,10 +164,7 @@ mod has_capability_tests {
 
     #[test]
     fn has_draft_capability() {
-        assert_eq!(
-            has_capability(Capability::Draft),
-            cfg!(feature = "draft-api")
-        );
+        assert_eq!(has_capability(Capability::Draft), cfg!(zmq_has = "draft"));
     }
 }
 

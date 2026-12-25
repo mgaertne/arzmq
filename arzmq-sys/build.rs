@@ -574,12 +574,41 @@ fn build_zmq() -> Result<(), Box<dyn Error>> {
     Ok(())
 }
 
-fn generate_bindings() -> Result<(), Box<dyn Error>> {
-    let vendor_dir = PathBuf::from(env::var("CARGO_MANIFEST_DIR")?).join("vendor");
-    let include_dir = vendor_dir.join("include");
+#[cfg(not(target_env = "msvc"))]
+fn probe_system_zmq() -> Result<Vec<PathBuf>, Box<dyn Error>> {
+    let library = pkg_config::Config::new()
+        .atleast_version("4.3.0")
+        .probe("libzmq")?;
 
-    let builder = bindgen::Builder::default()
-        .header(include_dir.join("zmq.h").to_string_lossy())
+    if cfg!(feature = "draft-api") && !library.defines.contains_key("ZMQ_BUILD_DRAFT_API") {
+        return Err(
+            "feature `draft-api` needs a system libzmq built with drafts, but pkg-config \
+reports none: enable feature `bundled` or install a libzmq built with draft support"
+                .into(),
+        );
+    }
+
+    Ok(library.include_paths)
+}
+
+#[cfg(target_env = "msvc")]
+fn probe_system_zmq() -> Result<Vec<PathBuf>, Box<dyn Error>> {
+    Ok(vcpkg::find_package("zeromq")?.include_paths)
+}
+
+fn warn_features_ignored_without_bundled() {
+    ["curve", "gssapi", "pgm", "norm", "vmci", "native"]
+        .into_iter()
+        .filter(|feature| env::var_os(format!("CARGO_FEATURE_{}", feature.to_uppercase())).is_some())
+        .for_each(|feature| {
+            println!(
+                "cargo:warning=feature `{feature}` only configures the bundled libzmq build and has no effect without feature `bundled`"
+            );
+        });
+}
+
+fn generate_bindings(builder: bindgen::Builder) -> Result<(), Box<dyn Error>> {
+    let builder = builder
         .size_t_is_usize(true)
         .derive_default(true)
         .derive_eq(true)
@@ -607,7 +636,23 @@ fn main() -> Result<(), Box<dyn Error>> {
     println!("cargo:rerun-if-env-changed=PROFILE");
     println!("cargo:rerun-if-env-changed=CARGO_CFG_FEATURE");
 
-    build_zmq()?;
+    if cfg!(feature = "bundled") {
+        build_zmq()?;
 
-    generate_bindings()
+        let vendor_include = PathBuf::from(env::var("CARGO_MANIFEST_DIR")?).join("vendor/include");
+        let header = vendor_include.join("zmq.h");
+        return generate_bindings(bindgen::Builder::default().header(header.to_string_lossy()));
+    }
+
+    warn_features_ignored_without_bundled();
+    let include_dirs = probe_system_zmq()?;
+    generate_bindings(
+        bindgen::Builder::default()
+            .header_contents("system_zmq.h", "#include <zmq.h>")
+            .clang_args(
+                include_dirs
+                    .iter()
+                    .map(|dir| format!("-I{}", dir.display())),
+            ),
+    )
 }

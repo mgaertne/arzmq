@@ -1,5 +1,15 @@
 # Changelog
 
+## Unreleased (0.8.0)
+
+### Breaking
+
+- New feature `bundled` (enabled by default in `arzmq` and `arzmq-sys`) builds `libzmq` from the vendored sources as
+  before. Without it, `libzmq >= 4.3.0` is taken from the system through `pkg-config` (`vcpkg` on MSVC). Users that
+  depend on `arzmq` with `default-features = false` now get the system `libzmq` unless they enable `bundled`.
+- Without `bundled`, `draft-api` requires a system `libzmq` built with drafts; the build fails otherwise. The features
+  `curve`, `gssapi`, `pgm`, `norm`, `vmci` and `native` only configure the bundled build and trigger a build warning.
+
 ## 0.7.1
 
 Patch release without changes to the public API.

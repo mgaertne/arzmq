@@ -26,7 +26,8 @@ doctest = false
 bench = false
 
 [features]
-default = []
+default = [ "bundled" ]
+bundled = []
 draft-api = []
 curve = []
 gssapi = []
@@ -46,6 +47,7 @@ cc = { version = ">=1.2.22", default-features = false, features = ["parallel"] }
 tempfile = { version = ">=3.23", default-features = false }
 bindgen = { version = ">=0.72", default-features = false, features = ["runtime"] }
 system-deps = { version = ">=7.0.1", default-features = false }
+pkg-config = { version = ">=0.3.32", default-features = false }
 walkdir = { version = ">=2.5", default-features = false }
 
 [target."cfg(unix)".dependencies]
