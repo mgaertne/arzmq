@@ -175,7 +175,7 @@ jobs:
         uses: dtolnay/rust-toolchain@stable
         with:
           toolchain: nightly
-      - run: cargo test --features curve --verbose
+      - run: cargo test --features bundled-curve --verbose
       - run: cargo check --features vmci --verbose
 
   system-libsodium:

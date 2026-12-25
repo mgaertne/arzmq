@@ -4,14 +4,15 @@
 
 ### Breaking
 
-- New feature `bundled` (enabled by default in `arzmq` and `arzmq-sys`) builds `libzmq`, `openpgm`, `NORM` and
-  `libsodium` from source. It is a shorthand for `bundled-zmq`, `bundled-pgm`, `bundled-norm` and `bundled-curve`,
-  which select each library separately. Without `bundled-zmq`, `libzmq >= 4.3.0` is taken from the system through `pkg-config`
+- New feature `bundled` (enabled by default in `arzmq` and `arzmq-sys`) builds `libzmq`, `openpgm` and `NORM` from
+  source. It is a shorthand for `bundled-zmq`, `bundled-pgm`, `bundled-norm` and `bundled-vmci`, which select each
+  library separately. Without `bundled-zmq`, `libzmq >= 4.3.0` is taken from the system through `pkg-config`
   (`vcpkg` on MSVC). Without `bundled-pgm` or `bundled-norm`, `openpgm-5.3` (or `openpgm-5.2`) or `norm` are taken
   from the system through `pkg-config` (not on MSVC); `protokit` is only built together with the bundled `NORM`. Users
   that depend on `arzmq` with `default-features = false` now get the system libraries unless they enable `bundled`.
-- New feature `bundled-curve` builds `libsodium` from source through `libsodium-sys-stable` for `curve`. As part of
-  `bundled`, `libsodium` is also built by default builds without `curve`. `gssapi` stays system-only.
+- New feature `bundled-curve` enables `curve` and builds `libsodium` from source through `libsodium-sys-stable`. It is
+  not part of `bundled`, so no `libsodium` is compiled unless you ask for it; without it, `libsodium` is looked up
+  through `pkg-config` (`vcpkg` on MSVC). `gssapi` stays system-only.
 - New feature `bundled-vmci` (part of `bundled`) selects the vendored VMware `vmci_sockets.h` for `vmci`. Without it,
   Linux uses the kernel header `linux/vm_sockets.h` with a small shim; other platforms keep the vendored header. The
   shim has only been compile-tested.

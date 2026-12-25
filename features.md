@@ -45,9 +45,8 @@ fn only_working_when_curve_is_enabled_and_working() { ... }
 will only compile in the function when `curve` is enabled and working.
 
 ### `bundled`
-Builds `libzmq`, `openpgm`, `NORM` and `libsodium` from source and uses the vendored `vmci` header. Enabled by
-default, and a shorthand for the following five features, which let you pick the system variant for each of them
-separately:
+Builds `libzmq`, `openpgm`, `NORM` from source and uses the vendored `vmci` header. Enabled by default, and a
+shorthand for the following four features, which let you pick the system variant for each of them separately:
 
 - `bundled-zmq`: Without it, `libzmq` (at least 4.3.0) is looked up on the system through `pkg-config` (`vcpkg` on
   MSVC) and linked as installed. The features that configure the build (`curve`, `gssapi`, `pgm`, `norm`, `vmci`,
@@ -56,9 +55,6 @@ separately:
   `bundled-zmq` and `pgm`.
 - `bundled-norm`: Without it, `norm` is looked up through `pkg-config` (not on MSVC); `protokit` is not built then. Only
   relevant with `bundled-zmq` and `norm`.
-- `bundled-curve`: Without it, `libsodium` is looked up through `pkg-config` (`vcpkg` on MSVC). Only relevant with
-  `bundled-zmq` and `curve`, but the library is built whenever the feature is on, as cargo cannot make a dependency
-  conditional on two features.
 - `bundled-vmci`: Without it, Linux uses the kernel header `linux/vm_sockets.h` with a small shim for the VMware
   functions instead of the vendored VMware header. Other platforms always use the vendored header. Only relevant with
   `bundled-zmq` and `vmci`.
@@ -71,8 +67,8 @@ as several socket and context options. There are no external dependendencies nec
 CURVE authoritzation is provided through libsodium that can be installed through a package on all systems.
 
 Alternatively, the feature `bundled-curve` builds libsodium from source through the `libsodium-sys-stable` crate, which
-needs a C toolchain and `make`. It is part of `bundled`, so it is built by default even when `curve` is off; MSVC builds
-are untested.
+needs a C toolchain and `make`. It enables `curve` and is not part of `bundled`, so libsodium is only built when you ask
+for it (cargo cannot make a dependency conditional on two features); MSVC builds are untested.
 
 #### Linux
 On Linux, you will have to install the `libsodium-dev` package through your package manager, i.e.
