@@ -11,9 +11,9 @@ authors = ["Markus \u0027ShiN0\u0027 Gaertner"]
 [workspace.dependencies]
 rustversion = { version = ">=1.0.6", default-features = false }
 arzmq-sys = { version = "0.7.1-alpha.1", path = "arzmq-sys", default-features = false }
-openpgm-sys = { version = "0.7.1-alpha.1", path = "openpgm-sys" }
+openpgm-sys = { version = "0.7.1-alpha.1", path = "openpgm-sys", default-features = false }
 protokit-sys = { version = "0.7.1-alpha.1", path = "protokit-sys" }
-libnorm-sys = { version = "0.7.1-alpha.1", path = "libnorm-sys" }
+libnorm-sys = { version = "0.7.1-alpha.1", path = "libnorm-sys", default-features = false }
 
 [workspace.lints.rust]
 non_local_definitions = "allow"
@@ -110,9 +110,16 @@ futures = ["dep:async-io", "dep:async-trait", "dep:futures"]
 native = ["arzmq-sys/native"]
 
 #! ### `libzmq`-related features
-## Builds `libzmq` from the vendored sources. Enabled by default. Without it, `libzmq` (>= 4.3.0) is looked up on the
-## system through `pkg-config` (`vcpkg` on MSVC) and the features below that configure the build have no effect.
+## Builds `libzmq`, `openpgm` and `NORM` from the vendored sources. Enabled by default. Shorthand for `bundled-zmq`,
+## `bundled-pgm` and `bundled-norm`.
 bundled = ["arzmq-sys/bundled"]
+## Builds `libzmq` from the vendored sources. Without it, `libzmq` (>= 4.3.0) is looked up on the system through
+## `pkg-config` (`vcpkg` on MSVC) and the features below that configure the build have no effect.
+bundled-zmq = ["arzmq-sys/bundled-zmq"]
+## Builds `openpgm` from the vendored sources for `pgm`. Without it, `openpgm-5.3` or `openpgm-5.2` is looked up through `pkg-config`.
+bundled-pgm = ["arzmq-sys/bundled-pgm"]
+## Builds `NORM` from the vendored sources for `norm`. Without it, `norm` is looked up through `pkg-config`.
+bundled-norm = ["arzmq-sys/bundled-norm"]
 ## Draft API of the underlying `libzmq`: socket types like `Client`, `Server`, `Radio`, `Dish`, `Peer` and several
 ## additional socket and context options.
 draft-api = ["arzmq-sys/draft-api"]

@@ -4,10 +4,15 @@
 
 ### Breaking
 
-- New feature `bundled` (enabled by default in `arzmq` and `arzmq-sys`) builds `libzmq` from the vendored sources as
-  before. Without it, `libzmq >= 4.3.0` is taken from the system through `pkg-config` (`vcpkg` on MSVC). Users that
-  depend on `arzmq` with `default-features = false` now get the system `libzmq` unless they enable `bundled`.
-- Without `bundled`, `draft-api` requires a system `libzmq` built with drafts; the build fails otherwise. The features
+- New feature `bundled` (enabled by default in `arzmq` and `arzmq-sys`) builds `libzmq`, `openpgm` and `NORM` from the
+  vendored sources as before. It is a shorthand for `bundled-zmq`, `bundled-pgm` and `bundled-norm`, which select
+  each library separately. Without `bundled-zmq`, `libzmq >= 4.3.0` is taken from the system through `pkg-config`
+  (`vcpkg` on MSVC). Without `bundled-pgm` or `bundled-norm`, `openpgm-5.3` (or `openpgm-5.2`) or `norm` are taken
+  from the system through `pkg-config` (not on MSVC); `protokit` is only built together with the bundled `NORM`. Users
+  that depend on `arzmq` with `default-features = false` now get the system libraries unless they enable `bundled`.
+- `openpgm-sys` and `libnorm-sys` got the feature `bundled` (default) as well. `libnorm-sys` only depends on
+  `protokit-sys` with it.
+- Without `bundled-zmq`, `draft-api` requires a system `libzmq` built with drafts; the build fails otherwise. The features
   `curve`, `gssapi`, `pgm`, `norm`, `vmci` and `native` only configure the bundled build and trigger a build warning.
 
 ## 0.7.1

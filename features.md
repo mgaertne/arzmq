@@ -45,10 +45,16 @@ fn only_working_when_curve_is_enabled_and_working() { ... }
 will only compile in the function when `curve` is enabled and working.
 
 ### `bundled`
-Builds `libzmq` from the vendored sources. Enabled by default. Without it, `libzmq` (at least 4.3.0) is looked up on the
-system through `pkg-config` (`vcpkg` on MSVC) and linked as installed. The features that configure the build 
-(`curve`, `gssapi`, `pgm`, `norm`, `vmci`, `native`) have no effect then, and [`draft-api`](#draft-api) needs a system
-`libzmq` built with drafts.
+Builds `libzmq`, `openpgm` and `NORM` from the vendored sources. Enabled by default, and a shorthand for the following
+three features, which let you pick the system library for each of them separately:
+
+- `bundled-zmq`: Without it, `libzmq` (at least 4.3.0) is looked up on the system through `pkg-config` (`vcpkg` on
+  MSVC) and linked as installed. The features that configure the build (`curve`, `gssapi`, `pgm`, `norm`, `vmci`,
+  `native`) have no effect then, and [`draft-api`](#draft-api) needs a system `libzmq` built with drafts.
+- `bundled-pgm`: Without it, `openpgm-5.3` or `openpgm-5.2` is looked up through `pkg-config` (not on MSVC). Only relevant with
+  `bundled-zmq` and `pgm`.
+- `bundled-norm`: Without it, `norm` is looked up through `pkg-config` (not on MSVC); `protokit` is not built then. Only
+  relevant with `bundled-zmq` and `norm`.
 
 ### `draft-api`
 Enables all the functionality from the `draft-api`. This includes various socket types like `Client`, `Peer`, as well 

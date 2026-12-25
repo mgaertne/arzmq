@@ -303,9 +303,27 @@ fn compile() -> Result<(), Box<dyn Error>> {
     Ok(())
 }
 
+fn use_system() -> Result<(), Box<dyn Error>> {
+    let library = pkg_config::probe_library("openpgm-5.3")
+        .or_else(|_| pkg_config::probe_library("openpgm-5.2"))
+        .map_err(|err| {
+            format!("neither openpgm-5.3 nor openpgm-5.2 found through pkg-config: {err}")
+        })?;
+
+    if let Some(include_dir) = library.include_paths.first() {
+        println!("cargo:include={}", include_dir.display());
+    }
+
+    Ok(())
+}
+
 fn main() -> Result<(), Box<dyn Error>> {
     println!("cargo:rerun-if-changed=build.rs");
     println!("cargo:rerun-if-env-changed=PROFILE");
 
-    compile()
+    if cfg!(feature = "bundled") {
+        compile()
+    } else {
+        use_system()
+    }
 }

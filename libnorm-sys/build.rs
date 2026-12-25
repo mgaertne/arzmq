@@ -162,8 +162,23 @@ fn compile() -> Result<(), Box<dyn Error>> {
     }
     println!("cargo:lib={}", out_dir.join("lib").display());
     println!("cargo:out={}", out_dir.display());
+    println!(
+        "cargo:protokit_include={}",
+        env::var("DEP_PROTOKIT_INCLUDE")?
+    );
+    println!("cargo:protokit_lib={}", env::var("DEP_PROTOKIT_LIB")?);
 
     provide_includes()?;
+
+    Ok(())
+}
+
+fn use_system() -> Result<(), Box<dyn Error>> {
+    let library = pkg_config::Config::new().probe("norm")?;
+
+    if let Some(include_dir) = library.include_paths.first() {
+        println!("cargo:include={}", include_dir.display());
+    }
 
     Ok(())
 }
@@ -172,5 +187,9 @@ fn main() -> Result<(), Box<dyn Error>> {
     println!("cargo:rerun-if-changed=build.rs");
     println!("cargo:rerun-if-env-changed=PROFILE");
 
-    compile()
+    if cfg!(feature = "bundled") {
+        compile()
+    } else {
+        use_system()
+    }
 }

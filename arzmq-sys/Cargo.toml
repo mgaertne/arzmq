@@ -27,19 +27,21 @@ bench = false
 
 [features]
 default = [ "bundled" ]
-bundled = []
+bundled = [ "bundled-zmq", "bundled-pgm", "bundled-norm" ]
+bundled-zmq = []
+bundled-pgm = [ "openpgm-sys?/bundled" ]
+bundled-norm = [ "libnorm-sys?/bundled" ]
 draft-api = []
 curve = []
 gssapi = []
 pgm = [ "dep:openpgm-sys" ]
-norm = [ "draft-api", "dep:libnorm-sys", "dep:protokit-sys" ]
+norm = [ "draft-api", "dep:libnorm-sys" ]
 vmci = []
-native = [ "openpgm-sys?/native", "libnorm-sys?/native", "protokit-sys?/native" ]
+native = [ "openpgm-sys?/native", "libnorm-sys?/native" ]
 
 [dependencies]
 openpgm-sys = { workspace = true, optional = true }
 libnorm-sys = { workspace = true, optional = true }
-protokit-sys = { workspace = true, optional = true }
 
 [build-dependencies]
 tap = { version = ">=1.0.1", default-features = false }

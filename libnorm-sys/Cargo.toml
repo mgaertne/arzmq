@@ -27,11 +27,13 @@ doctest = false
 bench = false
 
 [features]
-default = []
-native = []
+default = [ "bundled" ]
+bundled = [ "dep:protokit-sys" ]
+native = [ "protokit-sys?/native" ]
 
 [dependencies]
-protokit-sys = { workspace = true }
+protokit-sys = { workspace = true, optional = true }
 
 [build-dependencies]
 cc = { version = ">=1.2.22", default-features = false, features = ["parallel"] }
+pkg-config = { version = ">=0.3.32", default-features = false }

@@ -498,8 +498,13 @@ fn check_pgm_config(build: &mut Build) -> Result<(), Box<dyn Error>> {
     #[cfg(target_os = "macos")]
     build.define("restrict", "__restrict__");
 
-    build.include(env::var("DEP_PGM_INCLUDE")?);
-    emit_static_libs_in(env::var("DEP_PGM_LIB")?);
+    if let Ok(include_dir) = env::var("DEP_PGM_INCLUDE") {
+        build.include(include_dir);
+    }
+
+    if cfg!(feature = "bundled-pgm") {
+        emit_static_libs_in(env::var("DEP_PGM_LIB")?);
+    }
 
     Ok(())
 }
@@ -511,10 +516,15 @@ fn check_norm_config(build: &mut Build) -> Result<(), Box<dyn Error>> {
 
     build.define("ZMQ_HAVE_NORM", None);
 
-    build.include(env::var("DEP_PROTOKIT_INCLUDE")?);
-    emit_static_libs_in(env::var("DEP_PROTOKIT_LIB")?);
-    build.include(env::var("DEP_NORM_INCLUDE")?);
-    emit_static_libs_in(env::var("DEP_NORM_LIB")?);
+    if let Ok(include_dir) = env::var("DEP_NORM_INCLUDE") {
+        build.include(include_dir);
+    }
+
+    if cfg!(feature = "bundled-norm") {
+        build.include(env::var("DEP_NORM_PROTOKIT_INCLUDE")?);
+        emit_static_libs_in(env::var("DEP_NORM_PROTOKIT_LIB")?);
+        emit_static_libs_in(env::var("DEP_NORM_LIB")?);
+    }
 
     #[cfg(target_os = "windows")]
     println!("cargo:rustc-link-lib=user32");
@@ -583,7 +593,7 @@ fn probe_system_zmq() -> Result<Vec<PathBuf>, Box<dyn Error>> {
     if cfg!(feature = "draft-api") && !library.defines.contains_key("ZMQ_BUILD_DRAFT_API") {
         return Err(
             "feature `draft-api` needs a system libzmq built with drafts, but pkg-config \
-reports none: enable feature `bundled` or install a libzmq built with draft support"
+reports none: enable feature `bundled-zmq` or install a libzmq built with draft support"
                 .into(),
         );
     }
@@ -602,7 +612,7 @@ fn warn_features_ignored_without_bundled() {
         .filter(|feature| env::var_os(format!("CARGO_FEATURE_{}", feature.to_uppercase())).is_some())
         .for_each(|feature| {
             println!(
-                "cargo:warning=feature `{feature}` only configures the bundled libzmq build and has no effect without feature `bundled`"
+                "cargo:warning=feature `{feature}` only configures the bundled libzmq build and has no effect without feature `bundled-zmq`"
             );
         });
 }
@@ -636,7 +646,7 @@ fn main() -> Result<(), Box<dyn Error>> {
     println!("cargo:rerun-if-env-changed=PROFILE");
     println!("cargo:rerun-if-env-changed=CARGO_CFG_FEATURE");
 
-    if cfg!(feature = "bundled") {
+    if cfg!(feature = "bundled-zmq") {
         build_zmq()?;
 
         let vendor_include = PathBuf::from(env::var("CARGO_MANIFEST_DIR")?).join("vendor/include");
