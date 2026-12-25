@@ -1,5 +1,7 @@
 #[cfg(feature = "norm")]
 use libnorm_sys as _;
+#[cfg(feature = "bundled-curve")]
+use libsodium_sys as _;
 #[cfg(feature = "pgm")]
 use openpgm_sys as _;
 

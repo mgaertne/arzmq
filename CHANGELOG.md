@@ -10,6 +10,10 @@
   (`vcpkg` on MSVC). Without `bundled-pgm` or `bundled-norm`, `openpgm-5.3` (or `openpgm-5.2`) or `norm` are taken
   from the system through `pkg-config` (not on MSVC); `protokit` is only built together with the bundled `NORM`. Users
   that depend on `arzmq` with `default-features = false` now get the system libraries unless they enable `bundled`.
+- New feature `bundled-curve` builds `libsodium` from source through `libsodium-sys-stable` for `curve`. It is not part
+  of `bundled`, so that `libsodium` is only built on request. `gssapi` stays system-only.
+- `libsodium` is no longer looked up through `system-deps` but through `pkg-config` (`vcpkg` on MSVC) directly, so the
+  `SYSTEM_DEPS_LIBSODIUM_*` environment variables have no effect anymore; use the `pkg-config` ones instead.
 - `openpgm-sys` and `libnorm-sys` got the feature `bundled` (default) as well. `libnorm-sys` only depends on
   `protokit-sys` with it.
 - Without `bundled-zmq`, `draft-api` requires a system `libzmq` built with drafts; the build fails otherwise. The features

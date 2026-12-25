@@ -63,6 +63,9 @@ as several socket and context options. There are no external dependendencies nec
 ### CURVE
 CURVE authoritzation is provided through libsodium that can be installed through a package on all systems.
 
+Alternatively, the feature `bundled-curve` builds libsodium from source through the `libsodium-sys-stable` crate, which
+needs a C toolchain and `make`. It is not part of `bundled`; MSVC builds are untested.
+
 #### Linux
 On Linux, you will have to install the `libsodium-dev` package through your package manager, i.e.
 ```bash,ignore

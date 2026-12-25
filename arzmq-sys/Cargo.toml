@@ -31,6 +31,7 @@ bundled = [ "bundled-zmq", "bundled-pgm", "bundled-norm" ]
 bundled-zmq = []
 bundled-pgm = [ "openpgm-sys?/bundled" ]
 bundled-norm = [ "libnorm-sys?/bundled" ]
+bundled-curve = [ "dep:libsodium-sys-stable" ]
 draft-api = []
 curve = []
 gssapi = []
@@ -42,6 +43,7 @@ native = [ "openpgm-sys?/native", "libnorm-sys?/native" ]
 [dependencies]
 openpgm-sys = { workspace = true, optional = true }
 libnorm-sys = { workspace = true, optional = true }
+libsodium-sys-stable = { version = ">=1.25.0", default-features = false, optional = true }
 
 [build-dependencies]
 tap = { version = ">=1.0.1", default-features = false }
@@ -60,5 +62,4 @@ vcpkg = { version = ">=0.2.4", default-features = false }
 
 [package.metadata.system-deps]
 gnutls = { version = ">=3", optional = true }
-libsodium = { version = ">=1.0", feature = "curve", optional = true }
 gssapi = { name = "mit-krb5-gssapi", version = ">=0.1", feature = "gssapi", fallback-names = ["gssapi_krb5", "krb5-gssapi", "Kerberos"], optional = true }

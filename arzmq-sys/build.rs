@@ -436,34 +436,37 @@ fn configure(build: &mut Build) -> Result<(), Box<dyn Error>> {
     #[cfg(feature = "draft-api")]
     build.define("ZMQ_BUILD_DRAFT_API", None);
 
-    check_curve_config(build, &libraries)?;
+    check_curve_config(build)?;
     check_gssapi_config(build, &libraries)?;
     check_pgm_config(build)?;
     check_norm_config(build)?;
     check_vmci_config(build)
 }
 
-fn check_curve_config(build: &mut Build, libraries: &Dependencies) -> Result<(), Box<dyn Error>> {
+fn check_curve_config(build: &mut Build) -> Result<(), Box<dyn Error>> {
     if cfg!(not(feature = "curve")) {
         return Ok(());
     }
 
-    libraries.get_by_name("libsodium").tap_some(|lib| {
-        build
-            .define("ZMQ_USE_LIBSODIUM", None)
-            .define("ZMQ_HAVE_CURVE", None);
+    build
+        .define("ZMQ_USE_LIBSODIUM", None)
+        .define("ZMQ_HAVE_CURVE", None);
 
-        build.includes(&lib.include_paths);
-    });
+    if cfg!(feature = "bundled-curve") {
+        build.include(env::var("DEP_SODIUM_INCLUDE")?);
+        return Ok(());
+    }
+
+    #[cfg(not(target_env = "msvc"))]
+    build.includes(
+        pkg_config::Config::new()
+            .atleast_version("1.0")
+            .probe("libsodium")?
+            .include_paths,
+    );
 
     #[cfg(target_env = "msvc")]
-    let _ = vcpkg::find_package("libsodium").tap_ok(|lib| {
-        build
-            .define("ZMQ_USE_LIBSODIUM", None)
-            .define("ZMQ_HAVE_CURVE", None);
-
-        build.includes(&lib.include_paths);
-    });
+    build.includes(vcpkg::find_package("libsodium")?.include_paths);
 
     Ok(())
 }
