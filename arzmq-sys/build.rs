@@ -596,8 +596,13 @@ fn build_zmq() -> Result<(), Box<dyn Error>> {
     Ok(())
 }
 
+struct SystemLibrary {
+    include_paths: Vec<PathBuf>,
+    link_paths: Vec<PathBuf>,
+}
+
 #[cfg(not(target_env = "msvc"))]
-fn probe_system_zmq() -> Result<Vec<PathBuf>, Box<dyn Error>> {
+fn probe_system_zmq() -> Result<SystemLibrary, Box<dyn Error>> {
     let library = pkg_config::Config::new()
         .atleast_version("4.3.0")
         .probe("libzmq")?;
@@ -610,12 +615,34 @@ reports none: enable feature `bundled-zmq` or install a libzmq built with draft 
         );
     }
 
-    Ok(library.include_paths)
+    Ok(SystemLibrary {
+        include_paths: library.include_paths,
+        link_paths: library.link_paths,
+    })
 }
 
 #[cfg(target_env = "msvc")]
-fn probe_system_zmq() -> Result<Vec<PathBuf>, Box<dyn Error>> {
-    Ok(vcpkg::find_package("zeromq")?.include_paths)
+fn probe_system_zmq() -> Result<SystemLibrary, Box<dyn Error>> {
+    let library = vcpkg::find_package("zeromq")?;
+
+    Ok(SystemLibrary {
+        include_paths: library.include_paths,
+        link_paths: library.link_paths,
+    })
+}
+
+fn emit_system_metadata(library: &SystemLibrary) -> Result<(), Box<dyn Error>> {
+    if let Some(include_dir) = library.include_paths.first() {
+        println!("cargo:include={}", include_dir.display());
+    }
+
+    if let Some(link_dir) = library.link_paths.first() {
+        println!("cargo:lib={}", link_dir.display());
+    }
+
+    println!("cargo:out={}", env::var("OUT_DIR")?);
+
+    Ok(())
 }
 
 fn warn_features_ignored_without_bundled_zmq() {
@@ -667,12 +694,14 @@ fn main() -> Result<(), Box<dyn Error>> {
     }
 
     warn_features_ignored_without_bundled_zmq();
-    let include_dirs = probe_system_zmq()?;
+    let library = probe_system_zmq()?;
+    emit_system_metadata(&library)?;
     generate_bindings(
         bindgen::Builder::default()
             .header_contents("system_zmq.h", "#include <zmq.h>")
             .clang_args(
-                include_dirs
+                library
+                    .include_paths
                     .iter()
                     .map(|dir| format!("-I{}", dir.display())),
             ),

@@ -8,6 +8,7 @@ use std::{
 };
 
 use cc::Build;
+#[cfg(feature = "bundled")]
 use chrono::prelude::*;
 
 static SOURCES: &[&str] = &[
@@ -215,11 +216,26 @@ fn configure(build: &mut Build, root: impl AsRef<Path>) -> Result<(), Box<dyn Er
     Ok(())
 }
 
+#[cfg(feature = "bundled")]
+fn build_date_and_time() -> (String, String) {
+    let build_dt = Local::now();
+
+    (
+        build_dt.format("%Y-%m-%d").to_string(),
+        build_dt.format("%H:%M:%S").to_string(),
+    )
+}
+
+#[cfg(not(feature = "bundled"))]
+fn build_date_and_time() -> (String, String) {
+    Default::default()
+}
+
 fn generate_version_src() -> Result<PathBuf, Box<dyn Error>> {
     let version_path = PathBuf::from(env::var("OUT_DIR")?).join("version.c");
     let mut version_file = fs::File::create(&version_path)?;
 
-    let build_dt = Local::now();
+    let (build_date, build_time) = build_date_and_time();
     let version_text = format!(
         r#"
 #ifdef HAVE_CONFIG_H
@@ -237,8 +253,8 @@ const char* pgm_build_system = "{}";
 const char* pgm_build_machine = "{}";
 const char* pgm_build_revision = "";
 "#,
-        build_dt.format("%Y-%m-%d"),
-        build_dt.format("%H:%M:%S"),
+        build_date,
+        build_time,
         env::var("CARGO_CFG_TARGET_OS")?,
         env::var("CARGO_CFG_TARGET_ARCH")?
     );
