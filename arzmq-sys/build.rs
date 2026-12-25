@@ -448,27 +448,36 @@ fn check_curve_config(build: &mut Build) -> Result<(), Box<dyn Error>> {
         return Ok(());
     }
 
-    build
-        .define("ZMQ_USE_LIBSODIUM", None)
-        .define("ZMQ_HAVE_CURVE", None);
+    let include_paths = if cfg!(feature = "bundled-curve") {
+        Some(vec![PathBuf::from(env::var("DEP_SODIUM_INCLUDE")?)])
+    } else {
+        probe_system_libsodium()
+    };
 
-    if cfg!(feature = "bundled-curve") {
-        build.include(env::var("DEP_SODIUM_INCLUDE")?);
-        return Ok(());
+    if let Some(include_paths) = include_paths {
+        build
+            .define("ZMQ_USE_LIBSODIUM", None)
+            .define("ZMQ_HAVE_CURVE", None)
+            .includes(include_paths);
     }
 
-    #[cfg(not(target_env = "msvc"))]
-    build.includes(
-        pkg_config::Config::new()
-            .atleast_version("1.0")
-            .probe("libsodium")?
-            .include_paths,
-    );
-
-    #[cfg(target_env = "msvc")]
-    build.includes(vcpkg::find_package("libsodium")?.include_paths);
-
     Ok(())
+}
+
+#[cfg(not(target_env = "msvc"))]
+fn probe_system_libsodium() -> Option<Vec<PathBuf>> {
+    pkg_config::Config::new()
+        .atleast_version("1.0")
+        .probe("libsodium")
+        .ok()
+        .map(|library| library.include_paths)
+}
+
+#[cfg(target_env = "msvc")]
+fn probe_system_libsodium() -> Option<Vec<PathBuf>> {
+    vcpkg::find_package("libsodium")
+        .ok()
+        .map(|library| library.include_paths)
 }
 
 fn check_gssapi_config(build: &mut Build, libraries: &Dependencies) -> Result<(), Box<dyn Error>> {
@@ -609,7 +618,7 @@ fn probe_system_zmq() -> Result<Vec<PathBuf>, Box<dyn Error>> {
     Ok(vcpkg::find_package("zeromq")?.include_paths)
 }
 
-fn warn_features_ignored_without_bundled() {
+fn warn_features_ignored_without_bundled_zmq() {
     ["curve", "gssapi", "pgm", "norm", "vmci", "native"]
         .into_iter()
         .filter(|feature| env::var_os(format!("CARGO_FEATURE_{}", feature.to_uppercase())).is_some())
@@ -657,7 +666,7 @@ fn main() -> Result<(), Box<dyn Error>> {
         return generate_bindings(bindgen::Builder::default().header(header.to_string_lossy()));
     }
 
-    warn_features_ignored_without_bundled();
+    warn_features_ignored_without_bundled_zmq();
     let include_dirs = probe_system_zmq()?;
     generate_bindings(
         bindgen::Builder::default()
