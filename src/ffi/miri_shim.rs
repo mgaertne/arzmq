@@ -91,7 +91,9 @@ impl Drop for State {
 }
 
 fn with_states<R>(operation: impl FnOnce(&mut HashMap<u64, State>) -> R) -> R {
-    let mut states = STATES.lock().unwrap();
+    let mut states = STATES
+        .lock()
+        .expect("shim state is only poisoned if a test already panicked");
     operation(states.get_or_insert_with(HashMap::new))
 }
 

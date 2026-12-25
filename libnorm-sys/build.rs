@@ -41,6 +41,11 @@ static HEADERS: &[&str] = &[
     "include/normVersion.h",
 ];
 
+fn target_has(key: &str, value: &str) -> bool {
+    env::var(format!("CARGO_CFG_TARGET_{}", key.to_uppercase()))
+        .is_ok_and(|values| values.split(',').any(|item| item == value))
+}
+
 fn configure(build: &mut Build, root: impl AsRef<Path>) -> Result<(), Box<dyn Error>> {
     build.cpp(true).pic(true).cargo_metadata(true);
 
@@ -61,8 +66,7 @@ fn configure(build: &mut Build, root: impl AsRef<Path>) -> Result<(), Box<dyn Er
         .flag_if_supported("/MP")
         .flag_if_supported("/Qspectre");
 
-    #[cfg(target_env = "msvc")]
-    {
+    if target_has("env", "msvc") {
         build
             .define("_CRT_SECURE_NO_WARNINGS", None)
             .define("WIN32", None)
@@ -71,10 +75,10 @@ fn configure(build: &mut Build, root: impl AsRef<Path>) -> Result<(), Box<dyn Er
             .define("HAVE_ASSERT", None)
             .define("NO_SCM_RIGHTS", None);
     }
-    #[cfg(target_family = "unix")]
-    build.define("UNIX", None).define("_FILE_OFFSET_BITS", "64");
-    #[cfg(target_os = "macos")]
-    {
+    if target_has("family", "unix") {
+        build.define("UNIX", None).define("_FILE_OFFSET_BITS", "64");
+    }
+    if target_has("os", "macos") {
         build
             .define("MACOOSX", None)
             .define("HAVE_DIRFD", None)
@@ -86,8 +90,7 @@ fn configure(build: &mut Build, root: impl AsRef<Path>) -> Result<(), Box<dyn Er
             .define("NO_SCM_RIGHTS", None)
             .define("USE_SELECT", None);
     }
-    #[cfg(target_os = "linux")]
-    {
+    if target_has("os", "linux") {
         build
             .define("LINUX", None)
             .define("HAVE_ASSERT", None)
@@ -151,12 +154,10 @@ fn compile() -> Result<(), Box<dyn Error>> {
     build.out_dir(out_dir.join("lib"));
     build.compile("norm");
 
-    #[cfg(target_os = "windows")]
-    {
+    if target_has("os", "windows") {
         println!("cargo:rustc-link-lib=User32",);
     }
-    #[cfg(target_os = "linux")]
-    {
+    if target_has("os", "linux") {
         println!("cargo:rustc-link-lib=dl",);
         println!("cargo:rustc-link-lib=rt",);
     }

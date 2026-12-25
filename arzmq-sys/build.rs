@@ -10,9 +10,7 @@ use std::{
 
 use cc::Build;
 use system_deps::{Config, Dependencies};
-#[cfg(target_env = "msvc")]
-use tap::TapFallible;
-use tap::TapOptional;
+use tap::{TapFallible, TapOptional};
 
 static DEFAULT_SOURCES: &[&str] = &[
     "address",
@@ -162,22 +160,25 @@ fn add_c_sources(build: &mut Build, root: impl AsRef<Path>, files: &[&str]) {
     build.include(root);
 }
 
+fn target_has(key: &str, value: &str) -> bool {
+    env::var(format!("CARGO_CFG_TARGET_{}", key.to_uppercase()))
+        .is_ok_and(|values| values.split(',').any(|item| item == value))
+}
+
 fn emit_static_libs_in<D>(dir: D)
 where
     D: AsRef<Path>,
 {
     let dir = dir.as_ref();
+    let msvc = target_has("env", "msvc");
+    let lib_extension = if msvc { "lib" } else { "a" };
 
     walkdir::WalkDir::new(dir)
         .into_iter()
         .filter_map(|entry| {
             entry.ok().filter(|dir_entry| {
                 let path = dir_entry.path();
-                path.is_file()
-                    && path.extension().is_some_and(|ext| {
-                        (cfg!(target_env = "msvc") && ext == "lib")
-                            || (cfg!(not(target_env = "msvc")) && ext == "a")
-                    })
+                path.is_file() && path.extension().is_some_and(|ext| ext == lib_extension)
             })
         })
         .for_each(|entry| {
@@ -185,10 +186,9 @@ where
                 if let Some(parent) = entry.path().parent() {
                     println!("cargo:rustc-link-search=native={}", parent.display());
                 }
-                #[cfg(target_env = "msvc")]
-                println!("cargo::rustc-link-lib={}", lib_name.display());
-                #[cfg(not(target_env = "msvc"))]
-                {
+                if msvc {
+                    println!("cargo::rustc-link-lib={}", lib_name.display());
+                } else {
                     let lib = lib_name.to_string_lossy();
                     println!(
                         "cargo::rustc-link-lib=static={}",
@@ -222,21 +222,18 @@ where
 
     compile_command.arg(src_path);
 
-    #[cfg(not(target_env = "msvc"))]
-    compile_command
-        .arg("-o")
-        .arg(check_compile.path().join("check_compile"));
-
-    #[cfg(target_env = "msvc")]
-    compile_command.arg("/c").arg(format!(
-        "/Fo{}",
-        check_compile.path().join("check_compile").display()
-    ));
+    let output = check_compile.path().join("check_compile");
+    if target_has("env", "msvc") {
+        compile_command
+            .arg("/c")
+            .arg(format!("/Fo{}", output.display()));
+    } else {
+        compile_command.arg("-o").arg(output);
+    }
 
     Ok(compile_command.status().map(|status| status.success())?)
 }
 
-#[cfg(target_env = "gnu")]
 fn check_strlcpy() -> Result<bool, Box<dyn Error>> {
     check_low_level_compilation(
         r#"
@@ -252,7 +249,6 @@ int main() {
     )
 }
 
-#[cfg(all(target_os = "windows", not(target_vendor = "uwp")))]
 fn check_ipc_headers() -> Result<bool, Box<dyn Error>> {
     check_low_level_compilation(
         r#"
@@ -269,7 +265,6 @@ int main() {
     )
 }
 
-#[cfg(not(target_env = "msvc"))]
 fn check_cxx11() -> Result<bool, Box<dyn Error>> {
     check_low_level_compilation(
         r#"
@@ -309,16 +304,17 @@ fn configure(build: &mut Build) -> Result<(), Box<dyn Error>> {
 
     let vendor = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("vendor");
 
-    #[cfg(not(target_env = "msvc"))]
-    build.flags([
-        "-Wno-unused-function",
-        "-Wno-deprecated",
-        "-Wno-unused-parameter",
-        "-Wno-ignored-qualifiers",
-        "-Wno-implicit-fallthrough",
-        "-Wno-missing-field-initializers",
-        "-Wno-missing-braces",
-    ]);
+    if !target_has("env", "msvc") {
+        build.flags([
+            "-Wno-unused-function",
+            "-Wno-deprecated",
+            "-Wno-unused-parameter",
+            "-Wno-ignored-qualifiers",
+            "-Wno-implicit-fallthrough",
+            "-Wno-missing-field-initializers",
+            "-Wno-missing-braces",
+        ]);
+    }
 
     build
         .define("ZMQ_BUILD_TESTS", "OFF")
@@ -362,10 +358,10 @@ fn configure(build: &mut Build) -> Result<(), Box<dyn Error>> {
 
     create_platform_hpp_shim(build)?;
 
-    #[cfg(target_os = "windows")]
-    {
-        #[cfg(not(target_env = "gnu"))]
-        add_c_sources(build, vendor.join("external/wepoll"), &["wepoll.c"]);
+    if target_has("os", "windows") {
+        if !target_has("env", "gnu") {
+            add_c_sources(build, vendor.join("external/wepoll"), &["wepoll.c"]);
+        }
 
         build
             .define("ZMQ_HAVE_WINDOWS", None)
@@ -379,23 +375,18 @@ fn configure(build: &mut Build) -> Result<(), Box<dyn Error>> {
         println!("cargo::rustc-link-lib=ws2_32");
         println!("cargo::rustc-link-lib=Iphlpapi");
 
-        #[cfg(target_env = "msvc")]
-        {
+        if target_has("env", "msvc") {
             build.flag_if_supported("/GL-").flag_if_supported("/EHsc");
-        }
-        #[cfg(not(target_env = "msvc"))]
-        {
+        } else {
             build.define("HAVE_STRNLEN", None);
         }
 
-        #[cfg(not(target_vendor = "uwp"))]
-        if check_ipc_headers().unwrap_or(false) {
+        if !target_has("vendor", "uwp") && check_ipc_headers().unwrap_or(false) {
             build.define("ZMQ_HAVE_IPC", None);
         }
     }
 
-    #[cfg(target_os = "linux")]
-    {
+    if target_has("os", "linux") {
         build
             .define("ZMQ_HAVE_LINUX", None)
             .define("ZMQ_IOTHREAD_POLLER_USE_EPOLL", None)
@@ -407,12 +398,12 @@ fn configure(build: &mut Build) -> Result<(), Box<dyn Error>> {
             .define("ZMQ_HAVE_UIO", None)
             .define("ZMQ_HAVE_STRUCT_SOCKADDR_UN", None);
 
-        #[cfg(any(target_os = "android", target_env = "musl"))]
-        build.define("ZMQ_HAVE_STRLCPY", None);
+        if target_has("os", "android") || target_has("env", "musl") {
+            build.define("ZMQ_HAVE_STRLCPY", None);
+        }
     }
 
-    #[cfg(any(target_os = "macos", target_os = "freebsd"))]
-    {
+    if target_has("os", "macos") || target_has("os", "freebsd") {
         build
             .define("ZMQ_IOTHREAD_POLLER_USE_KQUEUE", None)
             .define("ZMQ_POLL_BASED_ON_POLL", None)
@@ -423,13 +414,11 @@ fn configure(build: &mut Build) -> Result<(), Box<dyn Error>> {
             .define("ZMQ_HAVE_STRLCPY", None);
     }
 
-    #[cfg(target_env = "gnu")]
-    if check_strlcpy().unwrap_or(false) {
+    if target_has("env", "gnu") && check_strlcpy().unwrap_or(false) {
         build.define("ZMQ_HAVE_STRLCPY", None);
     }
 
-    #[cfg(not(target_env = "msvc"))]
-    if check_cxx11().unwrap_or(false) {
+    if !target_has("env", "msvc") && check_cxx11().unwrap_or(false) {
         build.std("c++11");
     }
 
@@ -465,18 +454,16 @@ fn check_curve_config(build: &mut Build) -> Result<(), Box<dyn Error>> {
     Ok(())
 }
 
-#[cfg(not(target_env = "msvc"))]
 fn probe_system_libsodium() -> Option<Vec<PathBuf>> {
+    if target_has("env", "msvc") {
+        return vcpkg::find_package("libsodium")
+            .ok()
+            .map(|library| library.include_paths);
+    }
+
     pkg_config::Config::new()
         .atleast_version("1.0")
         .probe("libsodium")
-        .ok()
-        .map(|library| library.include_paths)
-}
-
-#[cfg(target_env = "msvc")]
-fn probe_system_libsodium() -> Option<Vec<PathBuf>> {
-    vcpkg::find_package("libsodium")
         .ok()
         .map(|library| library.include_paths)
 }
@@ -491,8 +478,7 @@ fn check_gssapi_config(build: &mut Build, libraries: &Dependencies) -> Result<()
         build.includes(&lib.include_paths);
     });
 
-    #[cfg(target_env = "msvc")]
-    {
+    if target_has("env", "msvc") {
         let _ = vcpkg::Config::new().find_package("krb5").tap_ok(|lib| {
             build.define("HAVE_LIBGSSAPI_KRB5", None);
             build.includes(&lib.include_paths);
@@ -508,8 +494,9 @@ fn check_pgm_config(build: &mut Build) -> Result<(), Box<dyn Error>> {
     }
 
     build.define("ZMQ_HAVE_OPENPGM", None);
-    #[cfg(target_os = "macos")]
-    build.define("restrict", "__restrict__");
+    if target_has("os", "macos") {
+        build.define("restrict", "__restrict__");
+    }
 
     if let Ok(include_dir) = env::var("DEP_PGM_INCLUDE") {
         build.include(include_dir);
@@ -539,8 +526,9 @@ fn check_norm_config(build: &mut Build) -> Result<(), Box<dyn Error>> {
         emit_static_libs_in(env::var("DEP_NORM_LIB")?);
     }
 
-    #[cfg(target_os = "windows")]
-    println!("cargo:rustc-link-lib=user32");
+    if target_has("os", "windows") {
+        println!("cargo:rustc-link-lib=user32");
+    }
 
     Ok(())
 }
@@ -566,7 +554,8 @@ fn check_vsock_config(build: &mut Build) -> Result<(), Box<dyn Error>> {
 
     if !check_vsock_headers().unwrap_or(false) {
         println!(
-            "cargo:warning=feature `vsock` needs linux/vm_sockets.h with VMADDR_CID_LOCAL (Linux 5.6 or newer) and is ignored"
+            "cargo:warning=feature `vsock` needs linux/vm_sockets.h with VMADDR_CID_LOCAL \
+             (Linux 5.6 or newer) and is ignored"
         );
         return Ok(());
     }
@@ -646,29 +635,28 @@ struct SystemLibrary {
     link_paths: Vec<PathBuf>,
 }
 
-#[cfg(not(target_env = "msvc"))]
 fn probe_system_zmq() -> Result<SystemLibrary, Box<dyn Error>> {
+    if target_has("env", "msvc") {
+        let library = vcpkg::find_package("zeromq")?;
+
+        return Ok(SystemLibrary {
+            include_paths: library.include_paths,
+            link_paths: library.link_paths,
+        });
+    }
+
     let library = pkg_config::Config::new()
         .atleast_version("4.3.0")
         .probe("libzmq")?;
 
     if cfg!(feature = "draft-api") && !library.defines.contains_key("ZMQ_BUILD_DRAFT_API") {
         return Err(
-            "feature `draft-api` needs a system libzmq built with drafts, but pkg-config \
-reports none: enable feature `bundled-zmq` or install a libzmq built with draft support"
+            "feature `draft-api` needs a system libzmq built with drafts, but \
+                    pkg-config reports none: enable feature `bundled-zmq` or install a \
+                    libzmq built with draft support"
                 .into(),
         );
     }
-
-    Ok(SystemLibrary {
-        include_paths: library.include_paths,
-        link_paths: library.link_paths,
-    })
-}
-
-#[cfg(target_env = "msvc")]
-fn probe_system_zmq() -> Result<SystemLibrary, Box<dyn Error>> {
-    let library = vcpkg::find_package("zeromq")?;
 
     Ok(SystemLibrary {
         include_paths: library.include_paths,
@@ -693,10 +681,13 @@ fn emit_system_metadata(library: &SystemLibrary) -> Result<(), Box<dyn Error>> {
 fn warn_features_ignored_without_bundled_zmq() {
     ["curve", "gssapi", "pgm", "norm", "vmci", "vsock", "native"]
         .into_iter()
-        .filter(|feature| env::var_os(format!("CARGO_FEATURE_{}", feature.to_uppercase())).is_some())
+        .filter(|feature| {
+            env::var_os(format!("CARGO_FEATURE_{}", feature.to_uppercase())).is_some()
+        })
         .for_each(|feature| {
             println!(
-                "cargo:warning=feature `{feature}` only configures the bundled libzmq build and has no effect without feature `bundled-zmq`"
+                "cargo:warning=feature `{feature}` only configures the bundled libzmq build \
+                 and has no effect without feature `bundled-zmq`"
             );
         });
 }

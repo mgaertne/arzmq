@@ -101,6 +101,11 @@ static HEADERS: &[&str] = &[
     "include/unix/zebraRouteMgr.h",
 ];
 
+fn target_has(key: &str, value: &str) -> bool {
+    env::var(format!("CARGO_CFG_TARGET_{}", key.to_uppercase()))
+        .is_ok_and(|values| values.split(',').any(|item| item == value))
+}
+
 fn configure(build: &mut Build, root: impl AsRef<Path>) -> Result<(), Box<dyn Error>> {
     build.cpp(true).pic(true).cargo_metadata(true);
 
@@ -118,8 +123,7 @@ fn configure(build: &mut Build, root: impl AsRef<Path>) -> Result<(), Box<dyn Er
         .flag_if_supported("/EHsc")
         .flag_if_supported("/MP");
 
-    #[cfg(target_env = "msvc")]
-    {
+    if target_has("env", "msvc") {
         build
             .define("_CRT_SECURE_NO_WARNINGS", None)
             .define("WIN32", None)
@@ -138,8 +142,7 @@ fn configure(build: &mut Build, root: impl AsRef<Path>) -> Result<(), Box<dyn Er
                 }),
         );
     }
-    #[cfg(target_family = "unix")]
-    {
+    if target_has("family", "unix") {
         build.define("UNIX", None).define("_FILE_OFFSET_BITS", "64");
         build.files(
             [
@@ -158,8 +161,7 @@ fn configure(build: &mut Build, root: impl AsRef<Path>) -> Result<(), Box<dyn Er
             }),
         );
     }
-    #[cfg(target_os = "macos")]
-    {
+    if target_has("os", "macos") {
         build
             .define("MACOOSX", None)
             .define("HAVE_ASSERT", None)
@@ -184,8 +186,7 @@ fn configure(build: &mut Build, root: impl AsRef<Path>) -> Result<(), Box<dyn Er
             }),
         );
     }
-    #[cfg(target_os = "linux")]
-    {
+    if target_has("os", "linux") {
         build
             .define("LINUX", None)
             .define("HAVE_ASSERT", None)
@@ -262,8 +263,7 @@ fn compile() -> Result<(), Box<dyn Error>> {
     build.out_dir(out_dir.join("lib"));
     build.compile("protokit");
 
-    #[cfg(target_env = "msvc")]
-    {
+    if target_has("env", "msvc") {
         println!("cargo:rustc-link-lib=ws2_32",);
         println!("cargo:rustc-link-lib=iphlpapi",);
         println!("cargo:rustc-link-lib=user32",);
@@ -271,8 +271,7 @@ fn compile() -> Result<(), Box<dyn Error>> {
         println!("cargo:rustc-link-lib=Advapi32",);
         println!("cargo:rustc-link-lib=ntdll",);
     }
-    #[cfg(target_os = "linux")]
-    {
+    if target_has("os", "linux") {
         println!("cargo:rustc-link-lib=dl",);
         println!("cargo:rustc-link-lib=rt",);
     }

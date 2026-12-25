@@ -611,11 +611,13 @@ impl Clone for RawMessage {
 
         #[cfg(feature = "draft-api")]
         if let Some(routing_id) = self.routing_id() {
-            copy.set_routing_id(routing_id).unwrap();
+            copy.set_routing_id(routing_id)
+                .expect("routing id is non-zero, as routing_id() maps zero to None");
         }
         #[cfg(feature = "draft-api")]
         if let Some(group) = self.group() {
-            copy.set_group(&group).unwrap();
+            copy.set_group(&group)
+                .expect("group read from a valid message has no NUL and fits the length limit");
         }
 
         copy

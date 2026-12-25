@@ -85,9 +85,15 @@ static HEADERS: &[&str] = &[
     "include/pgm/zinttypes.h",
 ];
 
+fn target_has(key: &str, value: &str) -> bool {
+    env::var(format!("CARGO_CFG_TARGET_{}", key.to_uppercase()))
+        .is_ok_and(|values| values.split(',').any(|item| item == value))
+}
+
 fn configure(build: &mut Build, root: impl AsRef<Path>) -> Result<(), Box<dyn Error>> {
-    #[cfg(not(target_env = "msvc"))]
-    build.std("gnu99");
+    if !target_has("env", "msvc") {
+        build.std("gnu99");
+    }
 
     #[cfg(feature = "native")]
     build.flag_if_supported("-march=native");
@@ -142,64 +148,69 @@ fn configure(build: &mut Build, root: impl AsRef<Path>) -> Result<(), Box<dyn Er
         .define("USE_TICKET_SPINLOCK", None)
         .define("USE_DUMB_RWSPINLOCK", None)
         .define("USE_GALOIS_MUL_LUT", None);
-    #[cfg(target_os = "windows")]
-    build
-        .define("HAVE_FTIME", None)
-        .define("HAVE_RDTSC", None)
-        .define("HAVE_WSACMSGHDR", None);
-    #[cfg(all(target_os = "windows", not(target_env = "msvc")))]
-    build
-        .define("_BSD_SOURCE", None)
-        .define("_WIN32_WINNT", "0x0501")
-        .define("_REENTRANT", None)
-        .define("HAVE_STRUCT_IP_MSFILTER", None);
-    #[cfg(target_env = "msvc")]
-    build
-        .define("WIN32", None)
-        .define("_CRT_SECURE_NO_WARNINGS", None)
-        .define("_WINSOCK_DEPRECATED_NO_WARNINGS", None);
-    #[cfg(target_os = "macos")]
-    build
-        .define("__APPLE_USE_RFC_3542", None)
-        .define("_REENTRANT", None)
-        .define("HAVE_GETNETENT", None)
-        .define("HAVE_FTIME", None)
-        .define("HAVE_GETTIMEOFDAY", None)
-        .define("HAVE_CLOCKGETTIME", None)
-        .define("HAVE_PSELECT", None)
-        .define("HAVE_POLL", None)
-        .define("HAVE_GETIFADDRS", None)
-        .define("HAVE_STRUCT_IFADDRS_IFR_NETMASK", None)
-        .define("HAVE_SPRINTF_GROUPING", None)
-        .define("HAVE_VASPRINTF", None)
-        .define("HAVE_HOST_ORDER_IP_LEN", None)
-        .define("HAVE_HOST_ORDER_IP_OFF", None)
-        .define("HAVE_GETOPT", None);
-    #[cfg(target_env = "gnu")]
-    build
-        .define("_DEFAULT_SOURCE", None)
-        .define("_REENTRANT", None)
-        .define("HAVE_PTHREAD_SPINLOCK", None)
-        .define("HAVE_GETPROTOBYNAME_R", None)
-        .define("HAVE_GETNETENT", None)
-        .define("HAVE_ALLOCA_H", None)
-        .define("HAVE_PROC_CPUINFO", None)
-        .define("HAVE_BACKTRACE", None)
-        .define("HAVE_GETTIMEOFDAY", None)
-        .define("HAVE_CLOCKGETTIME", None)
-        .define("HAVE_PSELECT", None)
-        .define("HAVE_DEV_RTC", None)
-        .define("HAVE_RDTSC", None)
-        .define("HAVE_POLL", None)
-        .define("HAVE_EPOLL_CTL", None)
-        .define("HAVE_GETIFADDRS", None)
-        .define("HAVE_STRUCT_IFADDRS_IFR_NETMASK", None)
-        .define("HAVE_STRUCT_GROUP_REQ", None)
-        .define("HAVE_STRUCT_IP_MREQN", None)
-        .define("HAVE_STRUCT_IP_MSFILTER", None)
-        .define("HAVE_SPRINTF_GROUPING", None)
-        .define("HAVE_VASPRINTF", None)
-        .define("HAVE_GETOPT", None);
+    if target_has("os", "windows") {
+        build
+            .define("HAVE_FTIME", None)
+            .define("HAVE_RDTSC", None)
+            .define("HAVE_WSACMSGHDR", None);
+    }
+    if target_has("os", "windows") && !target_has("env", "msvc") {
+        build
+            .define("_BSD_SOURCE", None)
+            .define("_WIN32_WINNT", "0x0501")
+            .define("_REENTRANT", None)
+            .define("HAVE_STRUCT_IP_MSFILTER", None);
+    }
+    if target_has("env", "msvc") {
+        build
+            .define("WIN32", None)
+            .define("_CRT_SECURE_NO_WARNINGS", None)
+            .define("_WINSOCK_DEPRECATED_NO_WARNINGS", None);
+    }
+    if target_has("os", "macos") {
+        build
+            .define("__APPLE_USE_RFC_3542", None)
+            .define("_REENTRANT", None)
+            .define("HAVE_GETNETENT", None)
+            .define("HAVE_FTIME", None)
+            .define("HAVE_GETTIMEOFDAY", None)
+            .define("HAVE_CLOCKGETTIME", None)
+            .define("HAVE_PSELECT", None)
+            .define("HAVE_POLL", None)
+            .define("HAVE_GETIFADDRS", None)
+            .define("HAVE_STRUCT_IFADDRS_IFR_NETMASK", None)
+            .define("HAVE_SPRINTF_GROUPING", None)
+            .define("HAVE_VASPRINTF", None)
+            .define("HAVE_HOST_ORDER_IP_LEN", None)
+            .define("HAVE_HOST_ORDER_IP_OFF", None)
+            .define("HAVE_GETOPT", None);
+    }
+    if target_has("env", "gnu") {
+        build
+            .define("_DEFAULT_SOURCE", None)
+            .define("_REENTRANT", None)
+            .define("HAVE_PTHREAD_SPINLOCK", None)
+            .define("HAVE_GETPROTOBYNAME_R", None)
+            .define("HAVE_GETNETENT", None)
+            .define("HAVE_ALLOCA_H", None)
+            .define("HAVE_PROC_CPUINFO", None)
+            .define("HAVE_BACKTRACE", None)
+            .define("HAVE_GETTIMEOFDAY", None)
+            .define("HAVE_CLOCKGETTIME", None)
+            .define("HAVE_PSELECT", None)
+            .define("HAVE_DEV_RTC", None)
+            .define("HAVE_RDTSC", None)
+            .define("HAVE_POLL", None)
+            .define("HAVE_EPOLL_CTL", None)
+            .define("HAVE_GETIFADDRS", None)
+            .define("HAVE_STRUCT_IFADDRS_IFR_NETMASK", None)
+            .define("HAVE_STRUCT_GROUP_REQ", None)
+            .define("HAVE_STRUCT_IP_MREQN", None)
+            .define("HAVE_STRUCT_IP_MSFILTER", None)
+            .define("HAVE_SPRINTF_GROUPING", None)
+            .define("HAVE_VASPRINTF", None)
+            .define("HAVE_GETOPT", None);
+    }
 
     build.files(SOURCES.iter().map(|src| {
         let file = root.as_ref().join(src);
