@@ -4,14 +4,14 @@
 
 ### Breaking
 
-- New feature `bundled` (enabled by default in `arzmq` and `arzmq-sys`) builds `libzmq`, `openpgm` and `NORM` from the
-  vendored sources as before. It is a shorthand for `bundled-zmq`, `bundled-pgm` and `bundled-norm`, which select
-  each library separately. Without `bundled-zmq`, `libzmq >= 4.3.0` is taken from the system through `pkg-config`
+- New feature `bundled` (enabled by default in `arzmq` and `arzmq-sys`) builds `libzmq`, `openpgm`, `NORM` and
+  `libsodium` from source. It is a shorthand for `bundled-zmq`, `bundled-pgm`, `bundled-norm` and `bundled-curve`,
+  which select each library separately. Without `bundled-zmq`, `libzmq >= 4.3.0` is taken from the system through `pkg-config`
   (`vcpkg` on MSVC). Without `bundled-pgm` or `bundled-norm`, `openpgm-5.3` (or `openpgm-5.2`) or `norm` are taken
   from the system through `pkg-config` (not on MSVC); `protokit` is only built together with the bundled `NORM`. Users
   that depend on `arzmq` with `default-features = false` now get the system libraries unless they enable `bundled`.
-- New feature `bundled-curve` builds `libsodium` from source through `libsodium-sys-stable` for `curve`. It is not part
-  of `bundled`, so that `libsodium` is only built on request. `gssapi` stays system-only.
+- New feature `bundled-curve` builds `libsodium` from source through `libsodium-sys-stable` for `curve`. As part of
+  `bundled`, `libsodium` is also built by default builds without `curve`. `gssapi` stays system-only.
 - `libsodium` is no longer looked up through `system-deps` but through `pkg-config` (`vcpkg` on MSVC) directly, so the
   `SYSTEM_DEPS_LIBSODIUM_*` environment variables have no effect anymore; use the `pkg-config` ones instead.
 - `openpgm-sys` and `libnorm-sys` got the feature `bundled` (default) as well. `libnorm-sys` only depends on

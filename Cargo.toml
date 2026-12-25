@@ -110,8 +110,8 @@ futures = ["dep:async-io", "dep:async-trait", "dep:futures"]
 native = ["arzmq-sys/native"]
 
 #! ### `libzmq`-related features
-## Builds `libzmq`, `openpgm` and `NORM` from the vendored sources. Enabled by default. Shorthand for `bundled-zmq`,
-## `bundled-pgm` and `bundled-norm`.
+## Builds `libzmq`, `openpgm`, `NORM` and `libsodium` from source. Enabled by default. Shorthand for `bundled-zmq`,
+## `bundled-pgm`, `bundled-norm` and `bundled-curve`.
 bundled = ["arzmq-sys/bundled"]
 ## Builds `libzmq` from the vendored sources. Without it, `libzmq` (>= 4.3.0) is looked up on the system through
 ## `pkg-config` (`vcpkg` on MSVC) and the features below that configure the build have no effect.
@@ -120,8 +120,8 @@ bundled-zmq = ["arzmq-sys/bundled-zmq"]
 bundled-pgm = ["arzmq-sys/bundled-pgm"]
 ## Builds `NORM` from the vendored sources for `norm`. Without it, `norm` is looked up through `pkg-config`.
 bundled-norm = ["arzmq-sys/bundled-norm"]
-## Builds `libsodium` from source through `libsodium-sys-stable` for `curve`. Not part of `bundled`, so that `libsodium`
-## is only built on request. Without it, `libsodium` is looked up through `pkg-config` (`vcpkg` on MSVC).
+## Builds `libsodium` from source through `libsodium-sys-stable` for `curve`. Without it, `libsodium` is looked up
+## through `pkg-config` (`vcpkg` on MSVC).
 bundled-curve = ["arzmq-sys/bundled-curve"]
 ## Draft API of the underlying `libzmq`: socket types like `Client`, `Server`, `Radio`, `Dish`, `Peer` and several
 ## additional socket and context options.

@@ -133,8 +133,8 @@ jobs:
       - run: cargo test --no-default-features --features builder --verbose
       - run: cargo test --no-default-features --features builder,bundled-zmq,bundled-norm,pgm --verbose
 
-  bundled-curve:
-    name: unit and doctests (bundled libsodium)
+  system-libsodium:
+    name: unit and doctests (system libsodium)
     runs-on: ubuntu-26.04
     needs: [ check, check-tests, clippy, clippy-tests ]
     steps:
@@ -146,7 +146,9 @@ jobs:
         uses: dtolnay/rust-toolchain@stable
         with:
           toolchain: nightly
-      - run: cargo test --features curve,bundled-curve --verbose
+      - name: install system libsodium
+        run: sudo apt-get install -y libsodium-dev
+      - run: cargo test --no-default-features --features builder,bundled-zmq,curve --verbose
 
   rust-doc:
     name: rust-documentation

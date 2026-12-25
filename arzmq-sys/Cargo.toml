@@ -27,7 +27,7 @@ bench = false
 
 [features]
 default = [ "bundled" ]
-bundled = [ "bundled-zmq", "bundled-pgm", "bundled-norm" ]
+bundled = [ "bundled-zmq", "bundled-pgm", "bundled-norm", "bundled-curve" ]
 bundled-zmq = []
 bundled-pgm = [ "openpgm-sys?/bundled" ]
 bundled-norm = [ "libnorm-sys?/bundled" ]
