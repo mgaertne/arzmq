@@ -2,6 +2,9 @@ on: [ push, pull_request ]
 
 env:
   CARGO_TERM_COLOR: always
+  CARGO_INCREMENTAL: 0
+  RUSTC_WRAPPER: sccache
+  SCCACHE_GHA_ENABLED: "true"
 
 jobs:
   check:
@@ -14,6 +17,8 @@ jobs:
         uses: actions/checkout@v7
         with:
           submodules: recursive
+      - name: Set up sccache
+        uses: mozilla-actions/sccache-action@v0.0.9
       - name: Install toolchain
         uses: dtolnay/rust-toolchain@stable
         with:
@@ -32,6 +37,8 @@ jobs:
         uses: actions/checkout@v7
         with:
           submodules: recursive
+      - name: Set up sccache
+        uses: mozilla-actions/sccache-action@v0.0.9
       - name: Install toolchain
         uses: dtolnay/rust-toolchain@stable
         with:
@@ -50,6 +57,8 @@ jobs:
         uses: actions/checkout@v7
         with:
           submodules: recursive
+      - name: Set up sccache
+        uses: mozilla-actions/sccache-action@v0.0.9
       - name: Install toolchain
         uses: dtolnay/rust-toolchain@stable
         with:
@@ -68,6 +77,8 @@ jobs:
         uses: actions/checkout@v7
         with:
           submodules: recursive
+      - name: Set up sccache
+        uses: mozilla-actions/sccache-action@v0.0.9
       - name: Install toolchain
         uses: dtolnay/rust-toolchain@stable
         with:
@@ -87,6 +98,8 @@ jobs:
         uses: actions/checkout@v7
         with:
           submodules: recursive
+      - name: Set up sccache
+        uses: mozilla-actions/sccache-action@v0.0.9
       - name: Install toolchain
         uses: dtolnay/rust-toolchain@stable
         with:
@@ -106,6 +119,8 @@ jobs:
         uses: actions/checkout@v7
         with:
           submodules: recursive
+      - name: Set up sccache
+        uses: mozilla-actions/sccache-action@v0.0.9
       - name: Install toolchain
         uses: dtolnay/rust-toolchain@stable
         with:
@@ -124,6 +139,8 @@ jobs:
         uses: actions/checkout@v7
         with:
           submodules: recursive
+      - name: Set up sccache
+        uses: mozilla-actions/sccache-action@v0.0.9
       - name: Install toolchain
         uses: dtolnay/rust-toolchain@stable
         with:
@@ -152,6 +169,8 @@ jobs:
         uses: actions/checkout@v7
         with:
           submodules: recursive
+      - name: Set up sccache
+        uses: mozilla-actions/sccache-action@v0.0.9
       - name: Install toolchain
         uses: dtolnay/rust-toolchain@stable
         with:
@@ -168,6 +187,8 @@ jobs:
         uses: actions/checkout@v7
         with:
           submodules: recursive
+      - name: Set up sccache
+        uses: mozilla-actions/sccache-action@v0.0.9
       - name: Install toolchain
         uses: dtolnay/rust-toolchain@stable
         with:
@@ -185,6 +206,8 @@ jobs:
         uses: actions/checkout@v7
         with:
           submodules: recursive
+      - name: Set up sccache
+        uses: mozilla-actions/sccache-action@v0.0.9
       - name: Install toolchain
         uses: dtolnay/rust-toolchain@stable
         with:
@@ -196,7 +219,7 @@ jobs:
 
     strategy:
       matrix:
-        os: [ubuntu-26.04, macos-latest, windows-latest]
+        os: [ubuntu-26.04, macos-26-intel, windows-latest]
 
     runs-on: ${{ matrix.os }}
 
@@ -206,6 +229,8 @@ jobs:
         uses: actions/checkout@v7
         with:
           submodules: recursive
+      - name: Set up sccache
+        uses: mozilla-actions/sccache-action@v0.0.9
       - name: Install toolchain
         uses: dtolnay/rust-toolchain@stable
         with:
@@ -242,7 +267,7 @@ jobs:
 
     strategy:
       matrix:
-        os: [ubuntu-26.04, macos-latest, windows-latest]
+        os: [ubuntu-26.04, macos-26-intel, windows-latest]
 
     runs-on: ${{ matrix.os }}
 
@@ -252,6 +277,8 @@ jobs:
         uses: actions/checkout@v7
         with:
           submodules: recursive
+      - name: Set up sccache
+        uses: mozilla-actions/sccache-action@v0.0.9
       - name: Install toolchain
         uses: dtolnay/rust-toolchain@stable
         with:
@@ -288,6 +315,8 @@ jobs:
     name: miri
     runs-on: ubuntu-26.04
     needs: [ check, check-tests ]
+    env:
+      RUSTC_WRAPPER: ""
     steps:
       - name: Checkout sources
         uses: actions/checkout@v7
@@ -309,7 +338,7 @@ jobs:
 
     strategy:
       matrix:
-        os: [ubuntu-26.04, macos-latest, windows-latest]
+        os: [ubuntu-26.04, macos-26-intel, windows-latest]
 
     runs-on: ${{ matrix.os }}
     timeout-minutes: 30
@@ -319,6 +348,8 @@ jobs:
         uses: actions/checkout@v7
         with:
           submodules: recursive
+      - name: Set up sccache
+        uses: mozilla-actions/sccache-action@v0.0.9
       - name: Install toolchain
         uses: dtolnay/rust-toolchain@stable
         with:
@@ -358,7 +389,7 @@ jobs:
 
     strategy:
       matrix:
-        os: [ubuntu-26.04, macos-latest, windows-latest]
+        os: [ubuntu-26.04, macos-26-intel, windows-latest]
 
     runs-on: ${{ matrix.os }}
     timeout-minutes: 30
@@ -368,6 +399,8 @@ jobs:
         uses: actions/checkout@v7
         with:
           submodules: recursive
+      - name: Set up sccache
+        uses: mozilla-actions/sccache-action@v0.0.9
       - name: Install toolchain
         uses: dtolnay/rust-toolchain@stable
         with:
@@ -417,7 +450,7 @@ jobs:
 
     strategy:
       matrix:
-        os: [ubuntu-26.04, macos-latest, windows-latest]
+        os: [ubuntu-26.04, macos-26-intel, windows-latest]
 
     runs-on: ${{ matrix.os }}
     timeout-minutes: 30
@@ -427,6 +460,8 @@ jobs:
         uses: actions/checkout@v7
         with:
           submodules: recursive
+      - name: Set up sccache
+        uses: mozilla-actions/sccache-action@v0.0.9
       - name: Install toolchain
         uses: dtolnay/rust-toolchain@stable
         with:
@@ -474,7 +509,7 @@ jobs:
 
     strategy:
       matrix:
-        os: [ubuntu-26.04, macos-latest, windows-latest]
+        os: [ubuntu-26.04, macos-26-intel, windows-latest]
 
     runs-on: ${{ matrix.os }}
     timeout-minutes: 30
@@ -484,6 +519,8 @@ jobs:
         uses: actions/checkout@v7
         with:
           submodules: recursive
+      - name: Set up sccache
+        uses: mozilla-actions/sccache-action@v0.0.9
       - name: Install toolchain
         uses: dtolnay/rust-toolchain@stable
         with:
@@ -531,7 +568,7 @@ jobs:
 
     strategy:
       matrix:
-        os: [ubuntu-26.04, macos-latest, windows-latest]
+        os: [ubuntu-26.04, macos-26-intel, windows-latest]
 
     runs-on: ${{ matrix.os }}
     timeout-minutes: 30
@@ -541,6 +578,8 @@ jobs:
         uses: actions/checkout@v7
         with:
           submodules: recursive
+      - name: Set up sccache
+        uses: mozilla-actions/sccache-action@v0.0.9
       - name: Install toolchain
         uses: dtolnay/rust-toolchain@stable
         with:
@@ -581,3 +620,24 @@ jobs:
         run: cargo run --features "examples-futures,draft-api" --release --verbose --example scatter_gather_async_futures
       - name: radio_dish_async_futures
         run: cargo run --features "examples-futures,draft-api" --release --verbose --example radio_dish_async_futures
+
+  check-apple-silicon:
+    name: Check (Apple silicon, cross-compiled)
+
+    runs-on: macos-26-intel
+
+    steps:
+      - name: Checkout sources
+        uses: actions/checkout@v7
+        with:
+          submodules: recursive
+      - name: Set up sccache
+        uses: mozilla-actions/sccache-action@v0.0.9
+      - name: Install toolchain
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          toolchain: nightly
+          targets: aarch64-apple-darwin
+      - name: install macos dependencies
+        run: brew install automake libtool autoconf
+      - run: cargo check --target aarch64-apple-darwin --verbose

@@ -36,6 +36,8 @@
 
 - The tests of `has_capability` check what the build script and the enabled features guarantee, not only that both agree.
   A CI step checks that `draft-api` is rejected for a system `libzmq` without drafts.
+- The CI compiles through `sccache` (GitHub Actions cache), runs macOS jobs on the Intel runner `macos-26-intel` instead of
+  `macos-latest` (arm64 runners are rarely available) and cross-checks `aarch64-apple-darwin` there.
 
 ## 0.7.1
 
