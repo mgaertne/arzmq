@@ -12,6 +12,9 @@
   that depend on `arzmq` with `default-features = false` now get the system libraries unless they enable `bundled`.
 - New feature `bundled-curve` builds `libsodium` from source through `libsodium-sys-stable` for `curve`. As part of
   `bundled`, `libsodium` is also built by default builds without `curve`. `gssapi` stays system-only.
+- New feature `bundled-vmci` (part of `bundled`) selects the vendored VMware `vmci_sockets.h` for `vmci`. Without it,
+  Linux uses the kernel header `linux/vm_sockets.h` with a small shim; other platforms keep the vendored header. The
+  shim has only been compile-tested.
 - `libsodium` is no longer looked up through `system-deps` but through `pkg-config` (`vcpkg` on MSVC) directly, so the
   `SYSTEM_DEPS_LIBSODIUM_*` environment variables have no effect anymore; use the `pkg-config` ones instead.
 - `openpgm-sys` and `libnorm-sys` got the feature `bundled` (default) as well. `libnorm-sys` only depends on

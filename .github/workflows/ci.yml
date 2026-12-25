@@ -147,6 +147,7 @@ jobs:
         with:
           toolchain: nightly
       - run: cargo test --features curve --verbose
+      - run: cargo check --features vmci --verbose
 
   system-libsodium:
     name: unit and doctests (system libsodium)

@@ -110,8 +110,8 @@ futures = ["dep:async-io", "dep:async-trait", "dep:futures"]
 native = ["arzmq-sys/native"]
 
 #! ### `libzmq`-related features
-## Builds `libzmq`, `openpgm`, `NORM` and `libsodium` from source. Enabled by default. Shorthand for `bundled-zmq`,
-## `bundled-pgm`, `bundled-norm` and `bundled-curve`.
+## Builds `libzmq`, `openpgm`, `NORM` and `libsodium` from source and uses the vendored `vmci` header. Enabled by default.
+## Shorthand for `bundled-zmq`, `bundled-pgm`, `bundled-norm`, `bundled-curve` and `bundled-vmci`.
 bundled = ["arzmq-sys/bundled"]
 ## Builds `libzmq` from the vendored sources. Without it, `libzmq` (>= 4.3.0) is looked up on the system through
 ## `pkg-config` (`vcpkg` on MSVC) and the features below that configure the build have no effect.
@@ -123,6 +123,9 @@ bundled-norm = ["arzmq-sys/bundled-norm"]
 ## Builds `libsodium` from source through `libsodium-sys-stable` for `curve`. Without it, `libsodium` is looked up
 ## through `pkg-config` (`vcpkg` on MSVC).
 bundled-curve = ["arzmq-sys/bundled-curve"]
+## Uses the vendored VMware `vmci_sockets.h` for `vmci`. Without it, Linux uses the kernel header `linux/vm_sockets.h`
+## with a small shim instead; other platforms always use the vendored header.
+bundled-vmci = ["arzmq-sys/bundled-vmci"]
 ## Draft API of the underlying `libzmq`: socket types like `Client`, `Server`, `Radio`, `Dish`, `Peer` and several
 ## additional socket and context options.
 draft-api = ["arzmq-sys/draft-api"]

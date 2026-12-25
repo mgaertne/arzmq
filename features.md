@@ -45,8 +45,9 @@ fn only_working_when_curve_is_enabled_and_working() { ... }
 will only compile in the function when `curve` is enabled and working.
 
 ### `bundled`
-Builds `libzmq`, `openpgm`, `NORM` and `libsodium` from source. Enabled by default, and a shorthand for the
-following four features, which let you pick the system library for each of them separately:
+Builds `libzmq`, `openpgm`, `NORM` and `libsodium` from source and uses the vendored `vmci` header. Enabled by
+default, and a shorthand for the following five features, which let you pick the system variant for each of them
+separately:
 
 - `bundled-zmq`: Without it, `libzmq` (at least 4.3.0) is looked up on the system through `pkg-config` (`vcpkg` on
   MSVC) and linked as installed. The features that configure the build (`curve`, `gssapi`, `pgm`, `norm`, `vmci`,
@@ -58,6 +59,9 @@ following four features, which let you pick the system library for each of them 
 - `bundled-curve`: Without it, `libsodium` is looked up through `pkg-config` (`vcpkg` on MSVC). Only relevant with
   `bundled-zmq` and `curve`, but the library is built whenever the feature is on, as cargo cannot make a dependency
   conditional on two features.
+- `bundled-vmci`: Without it, Linux uses the kernel header `linux/vm_sockets.h` with a small shim for the VMware
+  functions instead of the vendored VMware header. Other platforms always use the vendored header. Only relevant with
+  `bundled-zmq` and `vmci`.
 
 ### `draft-api`
 Enables all the functionality from the `draft-api`. This includes various socket types like `Client`, `Peer`, as well 
@@ -131,4 +135,6 @@ feature `norm` is enabled.
 
 ### `vmci`
 Enables the VMware socket types for connecting to a virtual machine. There are no external dependendencies necessary 
-beyond that as the functionality can be compiled in from a simple header file on all platforms.
+beyond that as the functionality can be compiled in from a simple header file on all platforms. On Linux, the kernel
+header `linux/vm_sockets.h` can be used instead of the vendored VMware header by disabling `bundled-vmci`. The shim
+around it is only compile-tested.

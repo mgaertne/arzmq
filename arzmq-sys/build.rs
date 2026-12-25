@@ -549,7 +549,13 @@ fn check_vmci_config(build: &mut Build) -> Result<(), Box<dyn Error>> {
         return Ok(());
     }
 
-    let vmci = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("vmci");
+    let use_kernel_header =
+        !cfg!(feature = "bundled-vmci") && env::var("CARGO_CFG_TARGET_OS")? == "linux";
+    let vmci = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join(if use_kernel_header {
+        "vmci-linux"
+    } else {
+        "vmci"
+    });
 
     build.define("ZMQ_HAVE_VMCI", None);
 
