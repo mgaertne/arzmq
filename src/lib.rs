@@ -88,6 +88,7 @@ mod sealed {
 }
 
 #[derive(Debug, Display, Clone, Eq, PartialEq)]
+#[non_exhaustive]
 /// 0MQ capabilities for use with the [`has_capability()`] function.
 ///
 /// [`has_capability()`]: has_capability
@@ -104,6 +105,9 @@ pub enum Capability {
     /// whether the library support the `vmci://` protocol
     #[display("vmci")]
     Vmci,
+    /// whether the library supports the `vsock://` protocol
+    #[display("vsock")]
+    Vsock,
     /// whether the library supports the `norm://` protocol
     #[display("norm")]
     Norm,
@@ -160,6 +164,11 @@ mod has_capability_tests {
     #[test]
     fn has_curve_capability() {
         assert_eq!(has_capability(Capability::Curve), cfg!(zmq_has = "curve"));
+    }
+
+    #[test]
+    fn has_vsock_capability() {
+        assert_eq!(has_capability(Capability::Vsock), cfg!(zmq_has = "vsock"));
     }
 
     #[test]

@@ -440,6 +440,7 @@ fn configure(build: &mut Build) -> Result<(), Box<dyn Error>> {
     check_gssapi_config(build, &libraries)?;
     check_pgm_config(build)?;
     check_norm_config(build)?;
+    check_vsock_config(build)?;
     check_vmci_config(build)
 }
 
@@ -540,6 +541,44 @@ fn check_norm_config(build: &mut Build) -> Result<(), Box<dyn Error>> {
 
     #[cfg(target_os = "windows")]
     println!("cargo:rustc-link-lib=user32");
+
+    Ok(())
+}
+
+fn check_vsock_headers() -> Result<bool, Box<dyn Error>> {
+    check_low_level_compilation(
+        r#"
+#include <sys/socket.h>
+#include <linux/vm_sockets.h>
+
+int main(void) {
+    return AF_VSOCK == 0 || VMADDR_CID_LOCAL == 0;
+}
+"#,
+        |build| build.warnings(false),
+    )
+}
+
+fn check_vsock_config(build: &mut Build) -> Result<(), Box<dyn Error>> {
+    if cfg!(not(feature = "vsock")) {
+        return Ok(());
+    }
+
+    if !check_vsock_headers().unwrap_or(false) {
+        println!(
+            "cargo:warning=feature `vsock` needs linux/vm_sockets.h with VMADDR_CID_LOCAL (Linux 5.6 or newer) and is ignored"
+        );
+        return Ok(());
+    }
+
+    let vendor = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("vendor");
+
+    add_cpp_sources(
+        build,
+        vendor.join("src"),
+        &["vsock_address", "vsock_connecter", "vsock_listener"],
+    );
+    build.define("ZMQ_HAVE_VSOCK", None);
 
     Ok(())
 }
@@ -652,7 +691,7 @@ fn emit_system_metadata(library: &SystemLibrary) -> Result<(), Box<dyn Error>> {
 }
 
 fn warn_features_ignored_without_bundled_zmq() {
-    ["curve", "gssapi", "pgm", "norm", "vmci", "native"]
+    ["curve", "gssapi", "pgm", "norm", "vmci", "vsock", "native"]
         .into_iter()
         .filter(|feature| env::var_os(format!("CARGO_FEATURE_{}", feature.to_uppercase())).is_some())
         .for_each(|feature| {

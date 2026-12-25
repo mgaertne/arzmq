@@ -138,3 +138,9 @@ Enables the VMware socket types for connecting to a virtual machine. There are n
 beyond that as the functionality can be compiled in from a simple header file on all platforms. On Linux, the kernel
 header `linux/vm_sockets.h` can be used instead of the vendored VMware header by disabling `bundled-vmci`. The shim
 around it is only compile-tested.
+
+### `vsock`
+Enables the `vsock://` transport for communicating between a host and its virtual machines through the kernel's
+`AF_VSOCK` address family, which works with KVM, VMware and others. It is Linux only and needs the kernel headers of
+Linux 5.6 or newer (`VMADDR_CID_LOCAL`); on other systems the feature is ignored with a build warning. There are no
+external dependencies beyond that. Check `has_capability(Capability::Vsock)` to see whether it ended up in the build.

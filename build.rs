@@ -9,7 +9,7 @@ fn main() {
     }
 
     let capabilities = [
-        "ipc", "pgm", "tipc", "vmci", "norm", "curve", "gssapi", "draft",
+        "ipc", "pgm", "tipc", "vmci", "vsock", "norm", "curve", "gssapi", "draft",
     ];
 
     println!(
