@@ -32,7 +32,7 @@ bundled-vmci = []
 bundled-zmq = []
 bundled-pgm = [ "openpgm-sys?/bundled" ]
 bundled-norm = [ "libnorm-sys?/bundled" ]
-bundled-curve = [ "curve", "dep:libsodium-sys-stable" ]
+bundled-curve = [ "curve", "dep:libsodium-sys-stable", "dep:filetime", "dep:rle-decode-fast" ]
 draft-api = []
 curve = []
 gssapi = []
@@ -56,6 +56,9 @@ system-deps = { version = ">=7.0.1", default-features = false }
 pkg-config = { version = ">=0.3.32", default-features = false }
 vcpkg = { version = ">=0.2.4", default-features = false }
 walkdir = { version = ">=2.5", default-features = false }
+# lower releases break the libsodium-sys-stable build script (undefined behaviour, directory mtimes on Windows)
+filetime = { version = ">=0.2.10", default-features = false, optional = true }
+rle-decode-fast = { version = ">=1.0.3", default-features = false, optional = true }
 
 [target."cfg(unix)".dependencies]
 libc = { version = ">=1.0.0-alpha.1", default-features = false }

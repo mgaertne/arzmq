@@ -9,6 +9,10 @@ use std::{
 };
 
 use cc::Build;
+#[cfg(feature = "bundled-curve")]
+use filetime as _;
+#[cfg(feature = "bundled-curve")]
+use rle_decode_fast as _;
 use system_deps::{Config, Dependencies};
 use tap::{TapFallible, TapOptional};
 
