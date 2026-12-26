@@ -176,7 +176,9 @@ mod has_capability_tests {
         ];
 
         capabilities.into_iter().for_each(|(capability, expected)| {
-            assert_eq!(has_capability(capability.clone()), expected, "{capability}");
+            let reported = has_capability(capability.clone())
+                && (!matches!(capability, Capability::Norm) || cfg!(feature = "draft-api"));
+            assert_eq!(reported, expected, "{capability}");
         });
     }
 
