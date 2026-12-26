@@ -443,7 +443,7 @@ fn check_curve_config(build: &mut Build) -> Result<(), Box<dyn Error>> {
     }
 
     let include_paths = if cfg!(feature = "bundled-curve") {
-        Some(vec![PathBuf::from(env::var("DEP_SODIUM_INCLUDE")?)])
+        Some(vec![bundled_libsodium_include()?])
     } else {
         probe_system_libsodium()
     };
@@ -456,6 +456,17 @@ fn check_curve_config(build: &mut Build) -> Result<(), Box<dyn Error>> {
     }
 
     Ok(())
+}
+
+fn bundled_libsodium_include() -> Result<PathBuf, Box<dyn Error>> {
+    let reported = PathBuf::from(env::var("DEP_SODIUM_INCLUDE")?);
+    // libsodium-sys-stable reports `installed/include` for the precompiled MSVC archive, which ships `libsodium/include`
+    let precompiled_msvc = reported.with_file_name("libsodium").join("include");
+
+    [reported.clone(), precompiled_msvc]
+        .into_iter()
+        .find(|path| path.join("sodium.h").is_file())
+        .ok_or_else(|| format!("sodium.h not found in {}", reported.display()).into())
 }
 
 fn probe_system_libsodium() -> Option<Vec<PathBuf>> {

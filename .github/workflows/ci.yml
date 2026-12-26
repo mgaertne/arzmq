@@ -162,7 +162,13 @@ jobs:
 
   bundled-curve:
     name: unit and doctests (bundled libsodium)
-    runs-on: ubuntu-26.04
+
+    strategy:
+      matrix:
+        os: [ubuntu-26.04, macos-26-intel, windows-latest]
+
+    runs-on: ${{ matrix.os }}
+
     needs: [ check, check-tests, clippy, clippy-tests ]
     steps:
       - name: Checkout sources
