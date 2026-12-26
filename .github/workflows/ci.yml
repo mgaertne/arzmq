@@ -146,7 +146,7 @@ jobs:
         with:
           toolchain: nightly
       - name: install system libzmq and openpgm
-        run: sudo apt-get install -y libzmq3-dev libpgm-dev
+        run: sudo apt-get update && sudo apt-get install -y libzmq3-dev libpgm-dev
       - run: cargo test --no-default-features --features builder --verbose
       - run: cargo test --no-default-features --features builder,bundled-zmq,bundled-norm,pgm --verbose
       - name: reject draft-api without a libzmq built with drafts
@@ -194,7 +194,7 @@ jobs:
         with:
           toolchain: nightly
       - name: install system libsodium
-        run: sudo apt-get install -y libsodium-dev
+        run: sudo apt-get update && sudo apt-get install -y libsodium-dev
       - run: cargo test --no-default-features --features builder,bundled-zmq,curve --verbose
 
   rust-doc:
@@ -239,7 +239,7 @@ jobs:
         uses: taiki-e/install-action@cargo-hack
       - name: install linux dependencies for optional features
         if: runner.os == 'Linux'
-        run: sudo apt-get install -y libsodium-dev krb5-multidev autoconf
+        run: sudo apt-get update && sudo apt-get install -y libsodium-dev krb5-multidev autoconf
       - name: install macos dependencies for optional features
         if: runner.os == 'macOS'
         run: brew install libsodium automake libtool autoconf
@@ -287,7 +287,7 @@ jobs:
         uses: taiki-e/install-action@cargo-hack
       - name: install linux dependencies for optional features
         if: runner.os == 'Linux'
-        run: sudo apt-get install -y libsodium-dev krb5-multidev autoconf
+        run: sudo apt-get update && sudo apt-get install -y libsodium-dev krb5-multidev autoconf
       - name: install macos dependencies for optional features
         if: runner.os == 'macOS'
         run: brew install libsodium automake libtool autoconf
@@ -328,7 +328,7 @@ jobs:
           toolchain: nightly
           components: miri
       - name: Install linux dependencies
-        run: sudo apt-get install -y autoconf
+        run: sudo apt-get update && sudo apt-get install -y autoconf
       - name: unit tests without libzmq calls (message and waiter code run against the Rust shims in src/ffi/miri_shim.rs)
         run: "cargo miri test --all-features --lib -- message:: error:: ffi::raw_message_tests socket::readiness::waiters_tests"
 
