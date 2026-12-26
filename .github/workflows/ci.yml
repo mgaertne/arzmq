@@ -298,7 +298,10 @@ jobs:
           pkgs: 'libsodium:x64-windows-static-md krb5:x64-windows'
           triplet: 'x64-windows-static-md'
           token: ${{ github.token }}
-      - run: cargo build -Z minimal-versions --all-features
+      - run: cargo generate-lockfile -Z minimal-versions
+      - name: raise rle-decode-fast above the release with undefined behaviour
+        run: cargo update -p rle-decode-fast --precise 1.0.3
+      - run: cargo build --locked --all-features
       - run: cargo hack test --locked --each-feature --features bundled-zmq,bundled-pgm,bundled-norm --exclude-features bundled,bundled-curve,default --clean-per-run --verbose
         if: runner.os == 'macOS'
         env:

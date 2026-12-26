@@ -549,7 +549,7 @@ pub mod curve {
             let encoded_string = "";
             let decoded_string = decode(encoded_string)?;
 
-            assert_eq!(decoded_string, vec![]);
+            assert!(decoded_string.is_empty());
 
             Ok(())
         }

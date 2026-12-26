@@ -19,6 +19,7 @@ fn main() {
 
     capabilities
         .iter()
+        .filter(|&&capability| capability != "norm" || cfg!(feature = "draft-api"))
         .filter(|&&capability| {
             let c_str = CString::new(capability).expect("capability names contain no NUL byte");
             (unsafe { arzmq_sys::zmq_has(c_str.as_ptr()) } != 0)
