@@ -13,6 +13,7 @@ fn main() -> ZmqResult<()> {
     let iterations = 10;
 
     let context = Context::new()?;
+    context.set_blocky(false)?;
 
     let publish = PublishSocket::from_context(&context)?;
     publish.bind("tcp://127.0.0.1:*")?;

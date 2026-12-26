@@ -26,6 +26,7 @@ async fn main() -> ZmqResult<()> {
     ITERATIONS.store(10, Ordering::Release);
 
     let context = Context::new()?;
+    context.set_blocky(false)?;
 
     let publish = XPublishSocket::from_context(&context)?;
     publish.bind("tcp://127.0.0.1:*")?;
