@@ -18,7 +18,7 @@ jobs:
         with:
           submodules: recursive
       - name: Set up sccache
-        uses: mozilla-actions/sccache-action@v0.0.9
+        uses: mozilla-actions/sccache-action@v0.0.11
       - name: Install toolchain
         uses: dtolnay/rust-toolchain@stable
         with:
@@ -38,7 +38,7 @@ jobs:
         with:
           submodules: recursive
       - name: Set up sccache
-        uses: mozilla-actions/sccache-action@v0.0.9
+        uses: mozilla-actions/sccache-action@v0.0.11
       - name: Install toolchain
         uses: dtolnay/rust-toolchain@stable
         with:
@@ -58,7 +58,7 @@ jobs:
         with:
           submodules: recursive
       - name: Set up sccache
-        uses: mozilla-actions/sccache-action@v0.0.9
+        uses: mozilla-actions/sccache-action@v0.0.11
       - name: Install toolchain
         uses: dtolnay/rust-toolchain@stable
         with:
@@ -78,7 +78,7 @@ jobs:
         with:
           submodules: recursive
       - name: Set up sccache
-        uses: mozilla-actions/sccache-action@v0.0.9
+        uses: mozilla-actions/sccache-action@v0.0.11
       - name: Install toolchain
         uses: dtolnay/rust-toolchain@stable
         with:
@@ -99,7 +99,7 @@ jobs:
         with:
           submodules: recursive
       - name: Set up sccache
-        uses: mozilla-actions/sccache-action@v0.0.9
+        uses: mozilla-actions/sccache-action@v0.0.11
       - name: Install toolchain
         uses: dtolnay/rust-toolchain@stable
         with:
@@ -120,7 +120,7 @@ jobs:
         with:
           submodules: recursive
       - name: Set up sccache
-        uses: mozilla-actions/sccache-action@v0.0.9
+        uses: mozilla-actions/sccache-action@v0.0.11
       - name: Install toolchain
         uses: dtolnay/rust-toolchain@stable
         with:
@@ -140,7 +140,7 @@ jobs:
         with:
           submodules: recursive
       - name: Set up sccache
-        uses: mozilla-actions/sccache-action@v0.0.9
+        uses: mozilla-actions/sccache-action@v0.0.11
       - name: Install toolchain
         uses: dtolnay/rust-toolchain@stable
         with:
@@ -170,7 +170,7 @@ jobs:
         with:
           submodules: recursive
       - name: Set up sccache
-        uses: mozilla-actions/sccache-action@v0.0.9
+        uses: mozilla-actions/sccache-action@v0.0.11
       - name: Install toolchain
         uses: dtolnay/rust-toolchain@stable
         with:
@@ -188,7 +188,7 @@ jobs:
         with:
           submodules: recursive
       - name: Set up sccache
-        uses: mozilla-actions/sccache-action@v0.0.9
+        uses: mozilla-actions/sccache-action@v0.0.11
       - name: Install toolchain
         uses: dtolnay/rust-toolchain@stable
         with:
@@ -207,7 +207,7 @@ jobs:
         with:
           submodules: recursive
       - name: Set up sccache
-        uses: mozilla-actions/sccache-action@v0.0.9
+        uses: mozilla-actions/sccache-action@v0.0.11
       - name: Install toolchain
         uses: dtolnay/rust-toolchain@stable
         with:
@@ -230,7 +230,7 @@ jobs:
         with:
           submodules: recursive
       - name: Set up sccache
-        uses: mozilla-actions/sccache-action@v0.0.9
+        uses: mozilla-actions/sccache-action@v0.0.11
       - name: Install toolchain
         uses: dtolnay/rust-toolchain@stable
         with:
@@ -278,7 +278,7 @@ jobs:
         with:
           submodules: recursive
       - name: Set up sccache
-        uses: mozilla-actions/sccache-action@v0.0.9
+        uses: mozilla-actions/sccache-action@v0.0.11
       - name: Install toolchain
         uses: dtolnay/rust-toolchain@stable
         with:
@@ -349,7 +349,7 @@ jobs:
         with:
           submodules: recursive
       - name: Set up sccache
-        uses: mozilla-actions/sccache-action@v0.0.9
+        uses: mozilla-actions/sccache-action@v0.0.11
       - name: Install toolchain
         uses: dtolnay/rust-toolchain@stable
         with:
@@ -400,7 +400,7 @@ jobs:
         with:
           submodules: recursive
       - name: Set up sccache
-        uses: mozilla-actions/sccache-action@v0.0.9
+        uses: mozilla-actions/sccache-action@v0.0.11
       - name: Install toolchain
         uses: dtolnay/rust-toolchain@stable
         with:
@@ -461,7 +461,7 @@ jobs:
         with:
           submodules: recursive
       - name: Set up sccache
-        uses: mozilla-actions/sccache-action@v0.0.9
+        uses: mozilla-actions/sccache-action@v0.0.11
       - name: Install toolchain
         uses: dtolnay/rust-toolchain@stable
         with:
@@ -520,7 +520,7 @@ jobs:
         with:
           submodules: recursive
       - name: Set up sccache
-        uses: mozilla-actions/sccache-action@v0.0.9
+        uses: mozilla-actions/sccache-action@v0.0.11
       - name: Install toolchain
         uses: dtolnay/rust-toolchain@stable
         with:
@@ -579,7 +579,7 @@ jobs:
         with:
           submodules: recursive
       - name: Set up sccache
-        uses: mozilla-actions/sccache-action@v0.0.9
+        uses: mozilla-actions/sccache-action@v0.0.11
       - name: Install toolchain
         uses: dtolnay/rust-toolchain@stable
         with:
@@ -632,7 +632,7 @@ jobs:
         with:
           submodules: recursive
       - name: Set up sccache
-        uses: mozilla-actions/sccache-action@v0.0.9
+        uses: mozilla-actions/sccache-action@v0.0.11
       - name: Install toolchain
         uses: dtolnay/rust-toolchain@stable
         with:
