@@ -453,6 +453,11 @@ fn check_curve_config(build: &mut Build) -> Result<(), Box<dyn Error>> {
             .define("ZMQ_USE_LIBSODIUM", None)
             .define("ZMQ_HAVE_CURVE", None)
             .includes(include_paths);
+
+        if cfg!(feature = "bundled-curve") {
+            // libsodium-sys-stable links libsodium statically, but its headers declare dllimport symbols on MSVC without this
+            build.define("SODIUM_STATIC", None);
+        }
     }
 
     Ok(())
